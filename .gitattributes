@@ -1,0 +1,8 @@
+* text=auto
+*.bbmodel binary
+*.webp binary
+*.png binary
+*.gif binary
+*.wav binary
+*.mp4 binary
+*.zip binary

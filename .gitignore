@@ -1,0 +1,21 @@
+# Installed tooling
+node_modules/
+work/v3/deps/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+# Intermediate frame dumps, not final renders
+/work/a[0-9]*.png
+/work/f[0-9]*.png
+/work/v2_[0-9]*.png
+/work/**/frames/
+/work/**/grid.jpg
+/work/check.png
+/work/test.png
+/work/v4/s.png
+# Local settings
+.DS_Store
+Thumbs.db
+desktop.ini

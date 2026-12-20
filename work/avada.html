@@ -1,0 +1,80 @@
+<!doctype html><meta charset=utf-8><title>阿瓦达索命 · 01</title>
+<style>body{margin:0;background:#080d10;color:#ebe6cd;font:16px system-ui;display:grid;place-content:center;height:100vh}main{width:min(100vw,150vh)}canvas{width:100%;display:block;cursor:crosshair;touch-action:none}header,footer{display:flex;align-items:center;gap:14px;padding:12px 2%;flex-wrap:wrap}small{letter-spacing:.17em;color:#90b6a9}button{background:#162523;color:#a3f7c9;border:1px solid #34514a;border-radius:6px;padding:7px 14px;cursor:pointer}input{flex:1;accent-color:#90efb2;min-width:60px}span{margin-left:auto;color:#a8bcb4;font-size:14px}</style>
+<main><header><small>01　/　AVADA KEDAVRA</small><b>阿瓦达索命</b><span>点击画面瞄准施放　·　空格重放</span></header><canvas width=1280 height=720></canvas><footer><button id=go>施放</button><button id=slow>0.25× 慢放</button><input id=track type=range min=0 max=1800 value=0><button id=repeat>循环 开</button></footer></main>
+<script>LIBRARY</script><script>
+const T=THREE,c=document.querySelector('canvas'),g=c.getContext('2d'),r=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(58,16/9,.05,70)
+r.setSize(1280,720);cam.position.set(0,2.55,0);scene.background=new T.Color(0x101728);scene.fog=new T.FogExp2(0x19243a,.036)
+let seed=727;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const cube=new T.BoxGeometry(),mats={}
+function box(x,y,z,a,b,d,col,lit=false){
+let k=col+':'+lit,o=new T.Mesh(cube,mats[k]??=lit?new T.MeshBasicMaterial({color:col}):new T.MeshLambertMaterial({color:col}));o.position.set(x,y,z);o.scale.set(a,b,d);scene.add(o);return o}
+function lamp(x,y,z,col,w,dist){let l=new T.PointLight(col,w,dist);l.position.set(x,y,z);scene.add(l);return l}
+scene.add(new T.HemisphereLight(0xbcd2ff,0x726588,.89))
+let moon=new T.DirectionalLight(0xc3ddff,1.1);moon.position.set(4,9,-4);scene.add(moon)
+let stone=()=>[0x484957,0x535263,0x424858,0x494d58,0x535867][Math.floor(rand()*5)]
+for(let i=-6;i<=6;i++)for(let j=0;j<14;j++){
+box(i*1.4,-.24,-j*1.4,1.38,.47,1.38,stone())
+box(i*1.5,j*.76,-17.7,1.48,.74,1,stone())
+for(let s of [-1,1])box(s*7,j*.76,i*1.5-9,1,.74,1.48,stone())}
+for(let s of [-1,1]){
+for(let z of [-5,-10,-15]){
+for(let j=0;j<11;j++){let w=j==0||j==8?2:j==1||j==7?1.65:1.31;box(5*s,j*.85+.42,z,w,.83,w,stone())}
+for(let i=0;i<5;i++)box(s*(4.3-i*.68),6.25+i*.55,z,1.4,1.25,1.3,stone())
+box(5*s,3,z+.97,.16,1,.24,0x412c20)
+box(5*s,3.59,z+1,.23,.47,.23,0xffaa39,true);box(5*s,3.74,z+1,.13,.4,.13,0xffef9e,true);lamp(5*s,3.8,z+1.4,0xff842b,14,6)
+}
+for(let i=0;i<13;i++)box(s*2.08,.005,-i*1.4,.085,.02,1.4,0xb79751)
+box(s*2.9,4.9,-17,1.6,5,.16,0x592538);box(s*2.9,3,-16.87,1.6,.13,.1,0xcb9347)
+}
+for(let i=-3;i<=3;i++)box(i*.46,4,-16.95,.45,7-Math.abs(i)*.74,.3,0x121520)
+for(let i=0;i<3;i++)box(0,.13+i*.23,-10,3.5-i*.5,.25,3.5-i*.5,stone())
+box(0,1.94,-10,.32,2.6,.32,0x78482c);box(0,2.99,-10,2.95,.3,.35,0x956035)
+for(let s of [-1,1]){box(s*.48,1.33,-10,.31,1.37,.4,0x65472d);box(s*1.21,2.56,-10,.32,1.27,.4,0x906142).rotation.z=.22*s}
+box(0,2.57,-9.92,1.45,1.61,.9,0x71452b);box(0,3.94,-10,1,1,1,0xb48755)
+for(let i=0;i<4;i++)box(0,2.55,-9.42+i*-.06,1-i*.25,1-i*.25,.12,[0xe4c280,0x882e28,0xf5cb89,0xbc4026][i]).rotation.z=.785
+let flash=lamp(0,2,-8,0x21ff62,0,10)
+r.render(scene,cam)
+const bg=document.createElement('canvas');bg.width=1280;bg.height=720;bg.getContext('2d').drawImage(r.domElement,0,0)
+let ax=640,ay=360,cl=x=>Math.max(0,Math.min(1,x)),sin=Math.sin,cos=Math.cos
+function glow(x,y,w,a,col='30,255,99'){let h=g.createRadialGradient(x,y,0,x,y,w);for(let [u,v] of [[0,1],[.19,.54],[.48,.16],[1,0]])h.addColorStop(u,'rgba('+col+','+cl(a*v)+')');g.fillStyle=h;g.fillRect(x-w,y-w,w*2,w*2)}
+function line(pts,color,w){g.strokeStyle=color;g.lineWidth=w;g.beginPath();for(let p of pts)g.lineTo(...p);g.stroke()}
+function wand(x,y){
+g.save();g.translate(x,y);g.rotate(.69)
+let a=0
+for(let [w,h,p] of [[93,9,0],[105,14,0],[99,19,0],[14,29,1],[160,32,0],[13,39,1]]){
+g.fillStyle=p?'#996127':'#69432b';g.fillRect(a,-h/2,w,h);g.fillStyle=p?'#f5c575':'#a16d41';g.fillRect(a,-h/2,w,h*.31);g.fillStyle=p?'#744219':'#412920';g.fillRect(a,h*.25,w,h*.25)
+for(let j=0;j<12;j++){g.fillStyle='rgba(30,12,7,.18)';g.fillRect(a+rand()*w*.7,rand()*h-h/2,w*.26,2)}
+a+=w}
+g.fillStyle='#56eba1';for(let i=0;i<3;i++)g.fillRect(251+i*15,-5,10,4)
+g.restore()}
+function frame(t){
+seed=157;let k=t-.72,f=cl((t-.34)/.38),q=cl(t/.34),power=sin(Math.PI*cl(t/.83)),hit=k>=0?Math.exp(-k*5.6):0
+let x=925-92*q+62*sin(f*Math.PI)+36*cl(k*3),y=528-72*q+48*sin(f*Math.PI)+25*cl(k*3)
+let X=x+(ax-x)*f,Y=y+(ay-y)*f
+g.save();g.translate(hit*6*sin(t*144),hit*4*sin(t*197))
+if(hit>.015||f>0&&f<1){flash.position.set((X-640)*.012,(360-Y)*.012+2.55,-7.9);flash.intensity=hit*88+power*f*26;r.render(scene,cam);g.drawImage(r.domElement,0,0)}else g.drawImage(bg,0,0)
+wand(x,y);g.globalCompositeOperation='lighter'
+for(let s of [-1,1])for(let z of [8.99,13.99])glow(640+s*3250/z,360-690/z,580/z,.53,'255,128,36')
+glow(x,y,108,power);glow(x,y,26,power*2)
+for(let j=0;j<50;j++){let a=j*2.4+t*6,b=(1-cl(t/.42))*rand()*144;glow(x+b*cos(a),y+b*sin(a),4,power*(1-f))}
+if(t>.34&&k<.23){
+let fade=1-cl(k/.23)
+for(let j=0;j<8;j++){let pts=[]
+for(let i=0;i<=56;i++){let u=i/56,v=f*u,A=sin(u*Math.PI)*(j?9+j*2:4)*f,B=18*v+t*24+j*2
+pts.push([x+(ax-x)*v+A*cos(B),y+(ay-y)*v+A*(sin(B)+.34*sin(B*3.2)+rand()*.32)])}
+if(!j){for(let [w,o] of [[48,.05],[26,.12],[12,.36],[6,.85],[2.6,1]])line(pts,'rgba('+(w<5?'225,255,231':'21,255,78')+','+o*fade+')',w)}
+else line(pts,'rgba(50,255,118,'+.43*fade+')',1.5)}
+glow(X,Y,110,fade);glow(X,Y,32,fade*2)}
+if(k>=0){glow(ax,ay,280,hit*1.42);glow(ax,ay,74,hit*3)
+for(let i=0;i<128;i++){let a=rand()*6.283,b=(1-Math.exp(-k*4))*(35+rand()*254),u=ax+b*cos(a),v=ay+b*sin(a)+k*k*136
+let o=cl(1-k/(.22+rand()*.78));line([[u,v],[u-cos(a)*o*23,v-sin(a)*o*23]],'rgba(105,255,146,'+o+')',rand()*3);glow(u,v,9,o*.73)}}
+g.restore()}
+let start=performance.now(),speed=1,playing=true,loop=true
+function cast(){start=performance.now();playing=true}
+c.onpointerdown=e=>{let a=c.getBoundingClientRect();ax=(e.clientX-a.left)*1280/a.width;ay=(e.clientY-a.top)*720/a.height;cast()}
+go.onclick=cast;onkeydown=e=>{if(e.code=='Space'){e.preventDefault();cast()}}
+slow.onclick=()=>{speed=speed==1?.25:1;slow.textContent=speed==1?'0.25× 慢放':'1× 原速';cast()}
+repeat.onclick=()=>{loop=!loop;repeat.textContent=loop?'循环 开':'循环 关';if(loop)cast()}
+track.oninput=()=>{playing=false;frame(track.value/1000)}
+function tick(now){if(playing){let t=Math.max(0,now-start)*speed/1000;frame(t);track.value=t*1000;if(t>1.8){if(loop)cast();else playing=false}}requestAnimationFrame(tick)}requestAnimationFrame(tick)
+</script>
