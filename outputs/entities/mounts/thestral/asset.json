@@ -1,0 +1,69 @@
+{
+  "id": "thestral",
+  "revision": 2,
+  "category": "mount",
+  "source": "thestral.bbmodel",
+  "exchange": "thestral.glb",
+  "base_color": "thestral.png",
+  "emissive": "thestral_emissive.png",
+  "axes": {
+    "up": "+Y",
+    "front": "+Z",
+    "left": "+X"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "root": "root",
+  "bind_pose_dimensions_xyz_blocks": [
+    6.875,
+    2.8216,
+    4.4085
+  ],
+  "bones": 41,
+  "cubes": 494,
+  "triangles": 5896,
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true,
+      "in_place": true
+    },
+    "walk": {
+      "seconds": 1.5,
+      "loop": true,
+      "in_place": true
+    },
+    "threat": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    },
+    "deploy": {
+      "seconds": 4.0,
+      "loop": true,
+      "in_place": true
+    },
+    "flight": {
+      "seconds": 1.0,
+      "loop": true,
+      "in_place": true
+    },
+    "glide": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "rider_anchor": "rider_mount",
+  "tack_group": "saddle",
+  "rendering": "Rigid nodes, alpha cutout with nearest filtering, emissive eyes.",
+  "sha256": {
+    "thestral.bbmodel": "d58f1b61f55cd116eeadde6c5494d65cef8217e80a5425d6d3d287cfeeac03b4",
+    "thestral.glb": "d02f1554fc793ee2ba809e890e19ce047aba4f938f481d19b225440c8b4ef28f",
+    "thestral.png": "596b471b8c37637e9e729406523f3d9d06f4918d07fda377365b522b7330500d",
+    "thestral_emissive.png": "6d3634550340f088401c9b0c929c172bbd02cb77f9a93a12bef2aea0097e3113"
+  }
+}

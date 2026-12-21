@@ -1,0 +1,62 @@
+{
+  "id": "astral_stag",
+  "revision": 3,
+  "category": "spirit_creature",
+  "source": "astral_stag.bbmodel",
+  "exchange": "astral_stag.glb",
+  "base_color": "astral_stag.png",
+  "emissive": "astral_stag_emissive.png",
+  "axes": {
+    "up": "+Y",
+    "front": "+Z",
+    "left": "+X"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "root": "root",
+  "bind_pose_dimensions_xyz_blocks": [
+    2.2258,
+    3.322,
+    2.338
+  ],
+  "bones": 25,
+  "cubes": 108,
+  "triangles": 1296,
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true,
+      "in_place": true
+    },
+    "walk": {
+      "seconds": 1.5,
+      "loop": true,
+      "in_place": true
+    },
+    "bound": {
+      "seconds": 1.0,
+      "loop": true,
+      "in_place": true
+    },
+    "bow": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "effect_model": "astral_stag_moon.glb",
+  "effect_config": "moonstep.json",
+  "rendering": "rigid hierarchy, translucent RGBA and emissive RGB. Rim light, halo and layered veils are preview-only.",
+  "sha256": {
+    "astral_stag.bbmodel": "a4dfac0624fb014a0d30cd363b09d6d59c7278f60ca338ee8c7534caf1ff2df1",
+    "astral_stag.glb": "a5b2a7bb5bff8b95827c4278795c1f7d2070c08a0225fa4a9e448f82f7d243a2",
+    "astral_stag.png": "9219931cfb8141c51c3394b2da34382237f85b460ab953f2390e022bc742cc05",
+    "astral_stag_emissive.png": "b106bae89f61ffc7eed1ea14e2ba152ccad592be17c6f72cb89b73bda53162ec",
+    "astral_stag_moon.glb": "5c069ae92ee58e7d26cfa88ae1b934759aefd115146674aeb8dceabfa95d4a31",
+    "moonstep.json": "6d262c46f4f6d6476b903e50aa45248b572c71d1355739472be119c6efcf1c6b",
+    "moonstep.png": "a7aeca08bcd86e2453e0c937e917c70b431e6602f6e19b53182078132edd8eb4"
+  }
+}

@@ -1,5 +1,6 @@
+require('fs').mkdirSync('work/v5/frames',{recursive:true})
 const p=require('puppeteer-core'),fs=require('fs')
-;(async()=>{let b=await p.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--disable-gpu']});try{let t=await b.newPage();t.on('pageerror',e=>console.log(e));await t.goto(require('url').pathToFileURL(process.cwd()+'/outputs/spells/Avada_V.html').href);await t.evaluate(()=>ready)
+;(async()=>{let b=await p.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--disable-gpu']});try{let t=await b.newPage();t.on('pageerror',e=>console.log(e));await t.goto(require('url').pathToFileURL(process.cwd()+'/outputs/spells/combat/avada/Avada_V.html').href);await t.evaluate(()=>ready)
 let full=process.argv.includes('full')
 for(let i of full?Array.from({length:348},(_,j)=>j):[0,28,58,74,94,128,151,167,172,174,178,181,182,185,190,200,218,235,256,301]){
 let s=await t.evaluate(i=>{playing=false;frame(i/60);return c.toDataURL('image/jpeg',.966).split(',')[1]},i)

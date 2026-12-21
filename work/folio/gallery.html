@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔法图鉴 · 生物、器具与决斗咒语</title><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;background:#090f19;color:#edd4a5;display:flex;flex-direction:column;font:14px system-ui}
+nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 8px;border-bottom:1px solid #384156}
+span{font:15px Georgia;letter-spacing:.21em;padding:0 18px}button{font:inherit;border:1px solid transparent;line-height:1.4;white-space:nowrap;background:none;border-radius:6px;cursor:pointer;color:#c5cddd;padding:8px 13px}button:hover{background:#273346}button[aria-pressed=true]{background:#ebce9b;color:#141824}iframe{width:100%;flex:1;min-height:0;border:0}
+@media(max-width:1390px){span{display:none}nav{padding:5px;gap:2px}button{padding:6px 8px;font-size:13px}}
+</style><nav aria-label="切换资产"><span>✦　魔法图鉴</span></nav>
+<iframe title="互动预览" allow="autoplay; fullscreen"></iframe>
+<script>
+const bundle=TABLE,nav=document.querySelector('nav'),frame=document.querySelector('iframe')
+let index=-1
+function openItem(i){
+ if(index===i)return
+ index=i;const [id,title,page]=bundle.entries[i]
+ frame.title=title;frame.srcdoc=page.replace('IMPORT_MAP_HERE',()=>bundle.map).replace('LIB_HERE',()=>bundle.lib)
+ document.querySelectorAll('button').forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
+}
+bundle.entries.forEach(([id,title],i)=>{
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>openItem(i);nav.appendChild(b)
+})
+openItem(Math.max(0,bundle.entries.findIndex(([id])=>id===location.hash.slice(1))))
+</script></html>

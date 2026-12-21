@@ -1,0 +1,10 @@
+{
+  "id": "disarm",
+  "release": 0.76,
+  "travel": 0.17,
+  "impact": 0.93,
+  "duration": 2.8,
+  "tint": "#ff0014",
+  "target": "weapon",
+  "chance": 0.5
+}

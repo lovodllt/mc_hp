@@ -6,3 +6,5 @@
 *.wav binary
 *.mp4 binary
 *.zip binary
+*.glb binary
+*.jpg binary

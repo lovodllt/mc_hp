@@ -1,0 +1,14 @@
+{
+  "mimic": "entities/hostile/mimic",
+  "wraith": "entities/hostile/wraith",
+  "hippogriff": "entities/mounts/hippogriff",
+  "broom": "items/transport/broom",
+  "cauldron": "blocks/brewing/cauldron",
+  "disarm": "spells/combat/disarm",
+  "stun": "spells/combat/stun",
+  "apothecary": "entities/npc/apothecary",
+  "librarian": "entities/npc/librarian",
+  "watch": "entities/npc/watch",
+  "butterbeer": "items/food/butterbeer",
+  "fireworks": "items/festive/fireworks"
+}

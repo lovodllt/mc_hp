@@ -1,7 +1,8 @@
 import json,uuid,base64,random,io,math
 from PIL import Image
 from pathlib import Path
-out=Path('outputs')
+out=Path('outputs/collections/workshop')
+out.mkdir(parents=True,exist_ok=True)
 uid=lambda:str(uuid.uuid4())
 models=[]
 def start():
@@ -29,7 +30,8 @@ def box(g,x,y,z,a,b,c,col,r=0,wood=False):
 def save(name):
  buf=io.BytesIO();atlas.save(buf,'PNG');src='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
  m=dict(meta=dict(format_version='4.10',model_format='free',box_uv=False),name=name,resolution=dict(width=512,height=512),elements=parts,outliner=list(groups.values()),textures=[dict(name=name+'.png',id='0',uuid=uid(),source=src,internal=True,width=512,height=512,uv_width=512,uv_height=512)])
- (out/(name+'.bbmodel')).write_text(json.dumps(m))
+ target=Path('outputs/items/wands/basic') if name!='coinpine' else Path('outputs/entities/creatures/coinpine')
+ (target/(name+'.bbmodel')).write_text(json.dumps(m))
  models.append([parts,src])
 gold='d69342';light='ffda7d';dark='503128';mint='65ffdd'
 for name,col,angle in zip(['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry','bamboo','crimson','warped','pale_oak'],'b5824b 845335 e3cb91 b47754 cc6334 503020 913b35 e6aaa5 c6b34d 833953 287976 d7cdbb'.split(),[0,4,2,-4,7,-2,5,3,0,-6,6,1]):
@@ -75,23 +77,10 @@ box('treasure',0,5.45,4.65,2.7,2.7,.85,gold,45)
 box('treasure',0,5.45,5.12,1.85,1.85,.18,light,45)
 box('treasure',0,5.45,5.25,.86,.86,.16,'a05424')
 save('coinpine')
-start()
-iron='333044';rim='575067';copper='ac5631'
-for s in [-1,1]:
- for t in [-1,1]:box('feet',5*s,1.6,5*t,2.5,3.2,2.5,iron)
-box('pot',0,4,0,12,3,12,iron)
-box('pot',0,7,0,14,5,14,iron)
-box('belt',0,6,0,14.25,1,14.25,copper)
-for s in [-1,1]:
- for x in [-5,0,5]:box('belt',x,6,s*7.23,.7,.7,.3,gold)
- for y,w,t,col in [(10,13,2,iron),(11.5,15,1,rim),(12.25,15,.5,gold)]:
-  box('rim',0,y,s*(w-1.5)/2,w,t,1.5,col)
-  box('rim',s*(w-1.5)/2,y,0,1.5,t,w-3,col)
- for z in [-2,2]:box('handles',s*7.25,9,z,1.5,1.5,1.1,gold)
- box('handles',s*7.55,9,0,.9,1,4,copper)
-box('brew',0,10.35,0,10,1.5,10,'159990')
-for i in range(18):box('brew',random.randrange(-4,5),11.11,random.randrange(-4,5),random.choice([.5,1,1.5]),.05,.5,random.choice([mint,'22c9ae']))
-for x,y,z,w in [(2,12,2,1),(-2,13,-2,1.4),(-1,15,-2,.65)]:box('bubbles',x,y,z,w,w,w,mint)
-save('cauldron')
 out.joinpath('preview.html').write_text('<!doctype html><meta charset=utf-8><script>'+Path('work/three.js').read_text(encoding='utf8')+'</script><script>const data='+json.dumps(models)+'</script>'+Path('work/ui').read_text(encoding='utf8'),encoding='utf8')
 
+
+import zipfile
+with zipfile.ZipFile(out/'Blockbench.zip','w',zipfile.ZIP_DEFLATED) as z:
+ for d in ['items/wands/basic','entities/creatures/coinpine']:
+  for f in sorted((Path('outputs')/d).glob('*.bbmodel')):z.write(f,f.relative_to('outputs').as_posix())

@@ -1,0 +1,345 @@
+{
+  "mimic": {
+    "id": "mimic",
+    "path": "entities/hostile/mimic/mimic",
+    "clips": {
+      "prowl": 3,
+      "hop": 1,
+      "bite": 1.25
+    },
+    "bones": 12,
+    "cubes": 214,
+    "texture": 512,
+    "nodes": {}
+  },
+  "wraith": {
+    "id": "wraith",
+    "path": "entities/hostile/wraith/wraith",
+    "clips": {
+      "drift": 5,
+      "hunt": 2.5,
+      "drain": 3.5
+    },
+    "bones": 82,
+    "cubes": 268,
+    "texture": 512,
+    "nodes": {}
+  },
+  "cauldron": {
+    "id": "cauldron",
+    "path": "blocks/brewing/cauldron/cauldron",
+    "clips": {
+      "brew": 2,
+      "simmer": 3
+    },
+    "bones": 10,
+    "cubes": 301,
+    "texture": 256,
+    "nodes": {
+      "placement": [
+        1,
+        1,
+        1
+      ],
+      "surface": "potion"
+    }
+  },
+  "broom": {
+    "oak": {
+      "id": "broom_oak",
+      "path": "items/transport/broom/oak/broom_oak",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "oak",
+        "color": "#b5824b"
+      }
+    },
+    "spruce": {
+      "id": "broom_spruce",
+      "path": "items/transport/broom/spruce/broom_spruce",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "spruce",
+        "color": "#845335"
+      }
+    },
+    "birch": {
+      "id": "broom_birch",
+      "path": "items/transport/broom/birch/broom_birch",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "birch",
+        "color": "#e3cb91"
+      }
+    },
+    "jungle": {
+      "id": "broom_jungle",
+      "path": "items/transport/broom/jungle/broom_jungle",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "jungle",
+        "color": "#b47754"
+      }
+    },
+    "acacia": {
+      "id": "broom_acacia",
+      "path": "items/transport/broom/acacia/broom_acacia",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "acacia",
+        "color": "#cc6334"
+      }
+    },
+    "dark_oak": {
+      "id": "broom_dark_oak",
+      "path": "items/transport/broom/dark_oak/broom_dark_oak",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "dark_oak",
+        "color": "#503020"
+      }
+    },
+    "mangrove": {
+      "id": "broom_mangrove",
+      "path": "items/transport/broom/mangrove/broom_mangrove",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "mangrove",
+        "color": "#913b35"
+      }
+    },
+    "cherry": {
+      "id": "broom_cherry",
+      "path": "items/transport/broom/cherry/broom_cherry",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "cherry",
+        "color": "#e6aaa5"
+      }
+    },
+    "bamboo": {
+      "id": "broom_bamboo",
+      "path": "items/transport/broom/bamboo/broom_bamboo",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "bamboo",
+        "color": "#c6b34d"
+      }
+    },
+    "crimson": {
+      "id": "broom_crimson",
+      "path": "items/transport/broom/crimson/broom_crimson",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "crimson",
+        "color": "#833953"
+      }
+    },
+    "warped": {
+      "id": "broom_warped",
+      "path": "items/transport/broom/warped/broom_warped",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "warped",
+        "color": "#287976"
+      }
+    },
+    "pale_oak": {
+      "id": "broom_pale_oak",
+      "path": "items/transport/broom/pale_oak/broom_pale_oak",
+      "clips": {
+        "hover": 3,
+        "sprint": 2,
+        "bank": 3
+      },
+      "bones": 4,
+      "cubes": 138,
+      "texture": 256,
+      "nodes": {
+        "seat": "rider_mount",
+        "wood": "pale_oak",
+        "color": "#d7cdbb"
+      }
+    }
+  },
+  "hippogriff": {
+    "id": "hippogriff",
+    "path": "entities/mounts/hippogriff/hippogriff",
+    "clips": {
+      "idle": 4,
+      "walk": 1.5,
+      "bow": 3,
+      "flight": 1.25
+    },
+    "bones": 32,
+    "cubes": 226,
+    "texture": 512,
+    "nodes": {
+      "seat": "rider_mount"
+    }
+  },
+  "apothecary": {
+    "id": "apothecary",
+    "path": "entities/npc/apothecary/apothecary",
+    "clips": {
+      "idle": 4,
+      "walk": 1,
+      "greet": 2.5,
+      "inspect": 3
+    },
+    "bones": 17,
+    "cubes": 110,
+    "texture": 256,
+    "nodes": {
+      "left": "hold_l",
+      "right": "hold_r"
+    }
+  },
+  "librarian": {
+    "id": "librarian",
+    "path": "entities/npc/librarian/librarian",
+    "clips": {
+      "idle": 4,
+      "walk": 1,
+      "greet": 2.5,
+      "offer": 3
+    },
+    "bones": 17,
+    "cubes": 116,
+    "texture": 256,
+    "nodes": {
+      "left": "hold_l",
+      "right": "hold_r"
+    }
+  },
+  "watch": {
+    "id": "watch",
+    "path": "entities/npc/watch/watch",
+    "clips": {
+      "idle": 4,
+      "walk": 1,
+      "greet": 2.5,
+      "raise": 3
+    },
+    "bones": 17,
+    "cubes": 111,
+    "texture": 512,
+    "nodes": {
+      "left": "hold_l",
+      "right": "hold_r"
+    }
+  },
+  "butterbeer": {
+    "id": "butterbeer",
+    "path": "items/food/butterbeer/butterbeer",
+    "clips": {
+      "fizz": 3,
+      "toast": 2
+    },
+    "bones": 10,
+    "cubes": 119,
+    "texture": 256,
+    "nodes": {}
+  },
+  "fireworks": {
+    "id": "fireworks",
+    "path": "items/festive/fireworks/fireworks",
+    "clips": {
+      "closed": 2,
+      "open": 3,
+      "launch": 5
+    },
+    "bones": 66,
+    "cubes": 186,
+    "texture": 256,
+    "nodes": {}
+  }
+}

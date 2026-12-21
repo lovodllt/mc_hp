@@ -1,0 +1,1 @@
+{"size":16,"files":{"log":"willow_log.png","log_top":"willow_log_top.png","planks":"willow_planks.png","leaves":"willow_leaves.png","fronds":"willow_fronds.png","sapling":"willow_sapling.png"},"log":{"ends":"log_top","side":"log"},"wood":{"all":"log"},"cutout":["leaves","fronds","sapling"]}

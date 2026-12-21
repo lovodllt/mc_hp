@@ -14,4 +14,5 @@ sash=read(v/'spirits.js').split('function snake')[0]
 smoke=read(prev/'effects.js').split('function launch')[0].replace('SPRITES',json.dumps([enc(x) for x in sorted((prev/'fog').glob('s*.webp'))]))
 play=read(p/'play.js')
 html=read(v/'template.html').replace('蛇影','蛇形闪电').replace(' III',' V').replace('4800','5800').replace('/*THREE*/',read(Path('work/three.js'))).replace('/*SCRIPT*/','\n'.join([hall,read(prev/'forest.js'),rig,sash,smoke,read(p/'cast.js'),play])).replace('SOUND','data:audio/wav;base64,'+enc(p/'curse.wav'))
-Path('outputs/spells/Avada_V.html').write_text(html+'<!--'+read(Path('work/node_modules/three/LICENSE'))+'-->',encoding='utf-8')
+Path('outputs/spells/combat/avada').mkdir(parents=True,exist_ok=True)
+Path('outputs/spells/combat/avada/Avada_V.html').write_text(html+'<!--'+read(Path('work/node_modules/three/LICENSE'))+'-->',encoding='utf-8')

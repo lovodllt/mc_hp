@@ -1,0 +1,12 @@
+{
+  "id": "stun",
+  "release": 1.18,
+  "travel": 0.145,
+  "impact": 1.325,
+  "duration": 3.8,
+  "tint": "#831aff",
+  "target": "torso",
+  "pushBlocks": 4,
+  "pushTime": 0.64,
+  "stunSeconds": 1.5
+}

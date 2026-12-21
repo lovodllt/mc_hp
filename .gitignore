@@ -19,3 +19,19 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+/.local-archive/
+/work/share_html/*.mp4
+/work/share_html/pair*.jpg
+
+# Local previews, renders and packaged copies. Track the actual textures and models.
+/outputs/**/*.html
+/outputs/**/*.gif
+/outputs/**/*.mp4
+/outputs/**/*.webm
+/outputs/**/*.mov
+/outputs/**/*.jpg
+/outputs/**/*.jpeg
+/outputs/**/*.zip
+/outputs/**/preview*.png
+/outputs/collections/**/*.png
+/outputs/collections/**/*.webp

@@ -1,7 +1,7 @@
 import json,uuid,base64,random,io,math
 from PIL import Image
 from pathlib import Path
-out=Path('outputs')
+out=Path('outputs/entities/creatures/niffler')
 uid=lambda:str(uuid.uuid4())
 models=[]
 def start():

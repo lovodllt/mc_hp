@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>杖木图鉴 · 树木与木材</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 36%,#264343,#14282b 66%,#101e23);color:#f9efd9;font:15px "Microsoft Yahei",sans-serif;min-height:100vh}
+main{width:min(96%,1800px);margin:auto;padding:28px 1.6vw 20px}
+header,footer,nav,.row,.samples{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:0 0 20px;border-bottom:1px solid #d6bb7b60}h1,h2{margin:0;font:600 32px "SimSun",serif;letter-spacing:.12em}
+small,.en{font:13px Georgia,serif;letter-spacing:.21em;color:#e4bf7e}
+h1:before{content:'✦';margin-right:14px;color:#edcd89;font-size:25px}button{border:1px solid #b5b99f70;padding:8px 15px;font:inherit;color:#e1dcc6;background:#0a171b44;cursor:pointer;border-radius:4px}button:hover,button[aria-pressed=true]{background:#e8c98c;color:#1c3029;border-color:#e8c98c}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0}
+article{text-align:center;min-width:0;position:relative;padding:0 0 8px}
+article+article{border-left:1px solid #ebd6a430}
+.view{background:radial-gradient(ellipse closest-side at 50% 52%,#64878045,transparent);height:clamp(360px,min(39vw,55vh),740px);position:relative}
+canvas{width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+h2{font-size:30px;margin:8px 0}p{color:#d0dace;margin:6px auto;letter-spacing:.05em}.size{color:#b0c5b9;font-size:13px}
+.samples{justify-content:center;gap:clamp(8px,1.35vw,26px);margin-top:19px}figure{margin:0;color:#c6d2c4;font:13px "Microsoft Yahei"}img{display:block;width:clamp(30px,3vw,54px);aspect-ratio:1;image-rendering:pixelated;margin:auto auto 8px;box-shadow:0 0 0 1px #d8cf9440}
+footer{border-top:1px solid #d6bb7b60;padding-top:17px;color:#bdc8ba;font-size:13px}a{color:#ebd094;text-decoration:none}
+@media(max-width:930px){.grid{grid-template-columns:1fr}article+article{border:0;border-top:1px solid #ebd6a430;margin-top:24px;padding-top:18px}.view{height:min(100vw,570px)}header{justify-content:center}nav{gap:6px}button{font-size:13px;padding:7px 9px}.samples{gap:20px}img{width:38px}}
+</style><main><header><div class="row"><h1>杖木图鉴</h1><small>WAND WOODS</small></div><nav><button id="variant">树形　1 / 3</button><button id="bare">只看枝干</button><button id="spin">自动旋转</button><button id="reset">复位</button></nav></header>
+<div class="grid"></div><footer><span>拖动旋转 · 滚轮缩放　 /　 尺寸按宽 × 高 × 深计，底座仅供展示</span><span>树形为方块化演绎　 ·　 <a href="https://www.harrypotter.com/writing-by-jk-rowling/wand-woods" target="_blank" rel="noopener">原著补充设定 ↗</a></span></footer></main>
+<script>/*LIB*/</script><script>
+const D=/*DATA*/,T=THREE,$=s=>document.querySelector(s)
+let n=0,bare=false,spin=false,zoom=1,az=.49,el=.24,drag,dirty=true
+let seed=77;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const cube=new T.BoxGeometry(1,1,1)
+function setup(t,i){
+ const block=document.createElement('article')
+ block.innerHTML='<div class="en">0'+(i+1)+'　/　'+t.id.toUpperCase()+'</div><h2>'+t.cn+'</h2><p>'+t.wood+' · '+t.owner+'</p><div class="view"></div><div class="size"></div><div class="samples">'+t.images.map((url,j)=>'<figure><img src="'+url+'">'+['树皮','切面','木板','树叶',t.tag,'树苗'][j]+'</figure>').join('')+'</div>'
+ $('.grid').appendChild(block)
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-8,8,8,-8,.1,140),ren=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+ const holder=block.querySelector('.view'),cv=ren.domElement;holder.appendChild(cv)
+ ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.outputColorSpace=T.SRGBColorSpace
+ const maps=t.images.map(x=>{let m=new T.TextureLoader().load(x,()=>dirty=true);m.colorSpace=T.SRGBColorSpace;m.magFilter=T.NearestFilter;m.minFilter=T.NearestMipmapLinearFilter;return new T.MeshLambertMaterial({map:m,alphaTest:.38})})
+ const log=[maps[0],maps[0],maps[1],maps[1],maps[0],maps[0]]
+ const soil=new T.MeshLambertMaterial({color:0xffffff,flatShading:true})
+ scene.add(new T.HemisphereLight(0xfffcf2,0xb8c5db,1.78))
+ for(let [p,c,k] of [[[-5,10,4],0xffedd0,2.25],[[4,5,-7],0xffe2a7,1.48]]){let sun=new T.DirectionalLight(c,k);sun.position.set(...p);scene.add(sun)}
+ function batch(a,m){
+  let inst=new T.InstancedMesh(cube,m,a.length),dummy=new T.Object3D()
+  a.forEach(([x,y,z,w,h,d,col],j)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();inst.setMatrixAt(j,dummy.matrix);inst.setColorAt(j,col)})
+  scene.add(inst);return inst
+ }
+ let ground=[],R=[3.75,3.12,3.56][i]
+ function add(x,y,z,w,h,d,color,s=1){ground.push([x,y,z,w,h,d,new T.Color(color).multiplyScalar(s)])}
+ for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){
+  let r=Math.hypot(x,z)
+  if(r>R+rand()*.67)continue
+  let k=r/R,val=(.24+k*.54+rand()*.22)
+  add(x,-.57,z,1,.76,1,rand()>.45?0x5e4838:0x695040,.55+rand()*.35)
+  add(x,-.11,z,1,.22,1,[0x829c4a,0x648050,0x90a84b][i],val)
+  for(let j=0;j<14;j++){
+   let X=x+rand()*.84-.42,Z=z+rand()*.84-.42
+   add(X,.006+j*.00015,Z,.0625*(rand()>.4?2:1),.01,.0625,rand()>.4?0xbaba5c:0x486236,val)
+  }
+  if(r<1.4)continue
+  if(rand()<.2){add(x,.1,z,.48,.24,.47,0x878471,val);add(x+.22,.08,z+.19,.25,.16,.28,0x646960,val)}
+  else if(rand()<.64)for(let j=0;j<5;j++){
+   let h=.15+rand()*.42,X=x+rand()*.5-.25,Z=z+rand()*.5-.25
+   add(X,h/2,Z,.0625,h,.0625,rand()<.5?0xa6b957:0x768e39,val)
+   if(j===2&&rand()<.6){add(X,h,Z,.2,.095,.18,[0xffd274,0xe8ecff,0xffeee2][i]);add(X,h+.06,Z,.08,.05,.08,0xf5ba41)}
+  }
+ }
+ batch(ground,soil)
+ let current=[]
+ function build(){
+  current.forEach(m=>{scene.remove(m);m.dispose()});current=[]
+  const f=t.forms[n],a=[[],[],[],[]],b=f.blocks
+  let s=new Set(b.map(v=>v.slice(0,3).join(',')))
+  seed=i*13+22
+  for(let [x,y,z,q] of b){
+   if(bare&&(q===1||q===2))continue
+   let top=0;for(let j=1;j<7;j++)top+=s.has([x,y+j,z].join(','))?1/j:0
+   let l=(.87+rand()*.36)*((bare?0:top)*-.235+1)
+   if(q===0||q===3)l*=1.16
+   a[q].push([x,y+.5,z,1,1,1,new T.Color(l,l,l)])
+  }
+  a.forEach((rows,j)=>{if(rows.length)current.push(batch(rows,[log,maps[3],maps[4],maps[0]][j]))})
+  block.querySelector('.size').textContent=f.size.join(' × ')+' 格　 ·　'+(bare?a[0].length+a[3].length:b.length)+' 个方块'
+ }
+ function resize(){ren.setSize(holder.clientWidth,holder.clientHeight,false);dirty=true}
+ function draw(){
+  let asp=cv.clientWidth/cv.clientHeight,half=Math.max(7.33,7.85/asp)/zoom
+  cam.left=-(cam.right=half*asp);cam.bottom=-(cam.top=half)
+  cam.position.set(40*Math.cos(el)*Math.sin(az),4.36+40*Math.sin(el),40*Math.cos(el)*Math.cos(az));cam.lookAt(0,4.36,0);cam.updateProjectionMatrix()
+  ren.render(scene,cam)
+ }
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];spin=false;toggle()}
+ cv.onlostpointercapture=()=>drag=null
+ cv.onpointermove=e=>{if(drag){az-=(e.clientX-drag[0])*.012;el=Math.max(-.3,Math.min(1.52,el+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];dirty=true}}
+ cv.onwheel=e=>{e.preventDefault();zoom=Math.min(3.5,Math.max(.6,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+ resize();build();return {build,draw,resize}
+}
+const views=D.map(setup)
+function toggle(){for(const [id,b] of [['#bare',bare],['#spin',spin]])$(id).setAttribute('aria-pressed',b);dirty=true}
+function rebuild(){views.forEach(v=>v.build());$('#variant').textContent='树形　'+(n+1)+' / 3';toggle()}
+$('#variant').onclick=()=>{n=(n+1)%3;rebuild()}
+$('#bare').onclick=()=>{bare=!bare;rebuild()}
+$('#spin').onclick=()=>{spin=!spin;toggle()}
+$('#reset').onclick=()=>{n=0;spin=bare=false;zoom=1;az=.49;el=.24;rebuild()}
+window.onresize=()=>views.forEach(v=>v.resize())
+let prev=0
+function frame(now){if(spin){az+=Math.min(50,now-prev)*.00033;dirty=true}prev=now;if(dirty){views.forEach(v=>v.draw());dirty=false}requestAnimationFrame(frame)}
+toggle();frame(0)
+</script></html>

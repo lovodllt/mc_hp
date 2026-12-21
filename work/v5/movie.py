@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess
 w=Path('work/v5'); ff=str(next(Path('work/v3/deps/imageio_ffmpeg/binaries').glob('*.exe')))
-out=Path('outputs/spells')
+out=Path('outputs/spells/combat/avada')
 def run(*args):
  subprocess.run([ff,'-hide_banner','-loglevel','error','-y',*map(str,args)],check=True)
 src=out/'Avada_V.mp4'
