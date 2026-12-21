@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>林间手记 · 草药与生物图鉴</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0d1d1b;color:#f5e2b9;font:15px/1.7 "Microsoft YaHei",sans-serif;background-image:radial-gradient(ellipse at 40% 40%,#29453a,transparent 74%);min-height:100vh}
+main{width:min(1150px,94%);margin:auto;padding:clamp(14px,4vh,46px) 0}
+header,.row,footer,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:0 3px 17px}header b{font: bold 25px SimSun,serif;letter-spacing:.12em}
+small,.caps{font:12px Georgia,serif;letter-spacing:.17em;color:#c4b586}header b span{font-size:17px;margin-left:14px;color:#c5ad75}
+article{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(325px,1fr);border:1px solid #947947;padding:5px;box-shadow:0 14px 38px #030a0a66}
+#stage{position:relative;min-height:clamp(420px,62vh,660px);background:radial-gradient(ellipse at 50% 42%,var(--glow),#0b1b1e 78%);overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;cursor:grab}canvas:active{cursor:grabbing}
+#label,.tools,.mode{position:absolute;z-index:1}#label{top:18px;left:22px;font:14px Georgia;letter-spacing:.16em;color:#dbca99}
+.mode{right:16px;top:14px}.tools{bottom:14px;left:15px;right:15px;justify-content:center}
+button{color:inherit;font:inherit;cursor:pointer;background:#102926dc;border:1px solid #8f815a;padding:6px 14px;font-size:14px}
+button:hover,button:focus-visible,button.on{background:#35594d;border-color:#efce82;color:#fff2b5}
+aside{background:radial-gradient(ellipse,#f5e9c6,#ddc89a);color:#292e24;padding:clamp(20px,3vw,38px);display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 24px #93672633;outline:1px solid #88643280;outline-offset:-10px}
+h1{font:bold 40px SimSun,serif;letter-spacing:.08em;margin:8px 0 3px}em{font:italic 18px Georgia;color:#7d4a2a;letter-spacing:.04em}
+aside .caps{color:#68563c}p{margin:14px 0 6px}dl{margin:12px 0;border-top:1px solid #a58e60;padding-top:12px}dt{font-weight:bold;color:#724c2f;font-size:13px;letter-spacing:.14em}dd{margin:3px 0 10px}
+img{image-rendering:pixelated;width:38px;height:38px;object-fit:contain}.loot{display:flex;gap:12px;align-items:center;background:#a4884821;padding:9px;border:1px solid #b49e72;font-size:14px}
+nav{margin-top:14px;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 3px;border-color:#574e36}nav button.on{box-shadow:inset 0 -3px #e5be73}
+footer{flex-wrap:wrap;color:#a7bbae;font-size:13px;padding:16px 0}footer img{width:22px;height:22px;vertical-align:middle;margin-right:5px}
+input{accent-color:#d9b569;width:90px}#extras{display:flex;align-items:center;gap:6px}
+@media(max-width:820px){article{grid-template-columns:1fr}#stage{min-height:390px}aside{padding:25px}nav{grid-template-columns:repeat(3,1fr)}header small{display:none}h1{font-size:32px}}
+@media(max-width:500px){#stage{min-height:335px}.tools{gap:4px}.tools button,.mode button{font-size:12px;padding:6px 7px}nav button{gap:4px;font-size:13px}nav img{width:26px;height:26px}header b{font-size:20px}header b span{font-size:14px}input{width:65px}}
+</style></head><body><main>
+<header><b>✦ 林间手记<span>草药与生物图鉴</span></b><small>MC HARRY POTTER　 /　FIELD NOTES　 XII</small></header>
+<article><section id="stage"><div id="label"></div><div class="mode" id="extras"></div>
+<div class="tools"><button id="spin">自动旋转</button><button id="pause">暂停动作</button><button id="reset">重置视角</button></div></section>
+<aside><div class="row caps"><span id="type"></span><span>✦</span></div><h1></h1><em></em><p id="desc"></p><dl><dt>栖息环境</dt><dd id="env"></dd><dt>观察与采集</dt><dd id="act"></dd></dl><div id="loot" class="loot"></div></aside></article>
+<nav></nav><footer><span>拖动旋转 · 滚轮缩放 · 方向键切换 · 空格暂停</span><span id="effects"></span></footer></main>
+<!--LICENSE--><script>/*LIB*/</script><script>
+const [rigs,pics,paths]=/*DATA*/;
+const list=[
+ ['ashwinder','火灰蛇','Ashwinder','敌对生物','炉灰色的鳞片下透出余烬。它平时盘身抬颈，遇到猎物会伸展身体，张口突袭。','主世界火焰、熔岩或点燃的坩埚附近。','追击半径约 6 格。击败后收集蛇卵，接近时留意身边的火源。','ashwinder_egg','火灰蛇卵','配毒触手叶，普通火熬御火魔药。','#744534'],
+ ['horklump','霍克拉普','Horklump','魔法生物','外形像长着黑刺的粉色蘑菇，用触须探入泥土捕食蚯蚓。本版定居在一处，不主动攻击，采汁时收拢触须。','森林、黑森林、桦木林和针叶林的泥土地面。','用普通玻璃瓶右键采汁。留在原地的霍克拉普约 2 分钟后能再次采集。','horklump_juice','霍克拉普汁','配白鲜叶，普通火熬振奋魔药。','#575545'],
+ ['wild_fluxweed','流液草','Fluxweed','可栽培草药','复方汤剂的原料之一。月圆时采下的流液草在原著中有特别的用途。','主世界野外草地。商账簿出售种子，每颗 12 纳特。','空手右键采茎。满月夜收获翻倍。种在耕地的植株可重复采收，野株采后消失。','fluxweed_sprig','流液草茎','配魔鬼网纤维，灵魂火熬夜视魔药。','#497450'],
+ ['wild_gillyweed','两耳草','Gillyweed','野生水草','哈利用它潜入黑湖，完成三强争霸赛的第二项任务。细长的绿叶纠缠着向上生长。','主世界水下的河床、湖底和海床。','空手右键采集，不提供种子。食用后获得水下呼吸和海豚的恩惠，持续 60 秒。','gillyweed','两耳草','直接食用，暂不参与成功配方。','#206379'],
+ ['tentacula','毒触手','Venomous Tentacula','危险植物','茂密的叶丛里探出几张长着尖牙的红嘴。踩进叶丛会受伤、减速并中毒。离开后减速解除，中毒最多再持续 2 秒。','主世界地表较少见的草地植株。','站在触手外，用剪刀右键取叶。只能在野外采集，无法播种。','tentacula_leaf','毒触手叶','配火灰蛇卵，普通火熬御火魔药。','#486142'],
+ ['devils_snare','魔鬼网','Devil’s Snare','危险植物','一株能铺满 3 × 3 格。踩到暗处的藤蔓，枝条就会沿双腿向上缠紧。见光后，卷须会逐根解开。','主世界有低矮顶壁的阴暗洞穴。','先用荧光闪烁或火把把局部亮度提高到 9 级，再用剪刀右键取纤维。','snare_fibre','魔鬼网纤维','配流液草茎，灵魂火熬夜视魔药。','#4b375a']
+];
+const $=q=>document.querySelector(q), stage=$('#stage'),renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,150);
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);
+const box=new THREE.BoxGeometry(),plane=new THREE.PlaneGeometry(),world=new THREE.Group(),lamps=new THREE.Group(),cache={},tex={},loader=new THREE.TextureLoader();
+scene.add(world,lamps);const sun=new THREE.DirectionalLight(0xffefcc,2.1);sun.position.set(-4,7,5);const rim=new THREE.DirectionalLight(0xbbeaff,1.25);rim.position.set(3,3,-4);
+lamps.add(new THREE.HemisphereLight(0xfff8eb,0xeac6ae,1.6),sun,rim);
+function material(c){
+ if(!cache[c])cache[c]=new THREE.MeshLambertMaterial({color:c});
+ return cache[c]
+}
+function cube(g,xyz,whd,c){
+ let o=new THREE.Mesh(box,material(c));o.scale.set(...whd);o.position.set(...xyz);g.add(o);return o
+}
+function texture(k){
+ if(!tex[k]){let t=loader.load(pics[k]);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;tex[k]=t}
+ return tex[k]
+}
+function sprite(g,key,h,x,y,z,a){
+ let mat=cache[key]||(cache[key]=new THREE.MeshLambertMaterial({map:texture(key),side:THREE.DoubleSide,alphaTest:.5}));
+ let mesh=new THREE.Mesh(plane,mat);mesh.scale.set(h,h,1);mesh.rotation.y=a;mesh.position.set(x,y+h/2,z);g.add(mesh);return mesh
+}
+let seed=3;function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const glowing=new THREE.PointLight(0xffba61,230,20);scene.add(glowing);glowing.position.set(5,8,4);
+let active=0,clock=0,spin=false,play=true,pose=0,age=7,scale=1,az=.6,el=.36,rigid={},subject,mat,clip,leaves=[],particles=[],book={},last=performance.now();
+function base(i){
+ const floor=new THREE.Group();world.add(floor);
+ let colors=[['#34303b','#534953','#62535a','#453b40','#683832'],['#304737','#436044','#58723e','#748449','#424735'],['#3c5e38','#476940','#5b8045','#82a54b','#576f3e'],['#1d6372','#257a8b','#478c96','#356f79','#408a92'],['#43562e','#536c35','#637c39','#747943','#5e6b35'],['#26212c','#332f3f','#453450','#40304b','#402f37']][i];
+ let n=i===0?8:active===5?10:7;
+ for(let x=-n;x<=n;x++)for(let z=-n;z<=n;z++){
+  let d=Math.hypot(x,z);if(d>n+.1)continue;
+  let h=d>n-1.45?2+Math.floor(rnd()*3):4+Math.floor(rnd()*3);
+  cube(floor,[x*2,-1-h/2,z*2],[2,h,2],['#242028','#362a2a','#3a3031'][Math.floor(rnd()*3)]);
+  cube(floor,[x*2,-.56,z*2],[2.01,1.12,2.01],colors[Math.floor(rnd()*5)]);
+  if(d>n-1.4&&rnd()>.67){
+   if(i===0||i===5)cube(floor,[x*2,.3,z*2],[1.25,.75,1.1],i===0?'#ac4f26':'#62546e');
+   else for(let j=0;j<3;j++){
+    let ht=.7+rnd()*2.6;cube(floor,[x*2+rnd()*1.3,ht/2,z*2+rnd()],[.45,ht,.43],colors[j+1]).rotation.z=rnd()*.6-.3;
+   }
+  }
+ }
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x0a1017,transparent:true,opacity:.32,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.07;shadow.scale.set(i==0?4:7,i==0?12:6,1);floor.add(shadow);
+ for(let j=0;j<26;j++){
+  let d=12+11*rnd(),a=rnd()*6.28,v=.09+.15*rnd();
+  let p=cube(floor,[Math.cos(a)*d,0,Math.sin(a)*d],[v,v,v],i==3?'#abefed':i==0?'#f78a4e':'#ffdb80');particles.push([p,rnd()*20]);
+ }
+}
+function makeRig(k){
+ let m=rigs[k],g=new THREE.Group(),dict={},parts={},image=new Image();image.src=m.tex;
+ let atlas=new THREE.TextureLoader().load(m.tex);atlas.colorSpace=THREE.SRGBColorSpace;atlas.magFilter=atlas.minFilter=THREE.NearestFilter;
+ let mat=new THREE.MeshLambertMaterial({map:atlas});
+ for(let node of m.outliner){
+  let bone=new THREE.Group();bone.position.set(...node.origin);g.add(bone);
+  parts[node.uuid]={bone,at:bone.position.clone()};for(let q of node.children)dict[q]=bone
+ }
+ for(let el of m.elements){
+  let geom=box.clone(),uv=geom.attributes.uv;
+  ['east','west','up','down','south','north'].forEach((f,i)=>{
+   let [x,y,X,Y]=el.faces[f].uv;
+   for(let j=0;j<4;j++)uv.setXY(i*4+j,(j%2?X:x)/64,1-(j<2?y:Y)/64)
+  });
+  let [x,y]=el.faces.east.uv,tile=Math.floor(x/16)+4*Math.floor(y/16);
+  let hot=k==='ashwinder'&&[5,7,8,9].includes(tile);
+  let o=new THREE.Mesh(geom,hot?(cache.hot||(cache.hot=new THREE.MeshBasicMaterial({map:atlas}))):mat),bone=dict[el.uuid];bone.add(o);
+  o.scale.set(...el.to.map((x,i)=>x-el.from[i]));o.position.set(...el.origin).sub(bone.position);
+  o.rotation.set(...el.rotation.map(x=>x*Math.PI/180),'ZYX')
+ }
+ return {g,parts}
+}
+function animateRig(t){
+ let m=rigs[list[active][0]],data=m.animations[pose]||m.animations[0],steps=active?16:32,u=(t%data.length)/data.length*steps,q=Math.floor(u),f=u-q;
+ for(let id in data.animators){
+  let {bone,at}=rigid.parts[id],keys=data.animators[id].keyframes;
+  bone.position.copy(at);bone.scale.set(1,1,1);bone.rotation.set(0,0,0);
+  if(!data.channels)data.channels={};
+  let tracks=data.channels[id]||(data.channels[id]=['position','scale','rotation'].map(c=>keys.filter(k=>k.channel===c)).filter(x=>x.length));
+  for(let keys of tracks){let j=0;
+   let a=keys[j+q].data_points[0],b=keys[j+q+1].data_points[0],v=['x','y','z'].map(c=>a[c]+(b[c]-a[c])*f);
+   if(keys[j].channel==='rotation')bone.rotation.set(-v[0]*Math.PI/180,-v[1]*Math.PI/180,v[2]*Math.PI/180,'ZYX');
+   if(keys[j].channel==='scale')bone.scale.set(...v);
+   if(keys[j].channel==='position')bone.position.add(new THREE.Vector3(...v));
+  }
+ }
+}
+let net;
+function ease(v){v=Math.max(0,Math.min(v,1));return v*v*(3-2*v)}
+function webPlant(){
+ let body=new THREE.Group();subject.add(body);body.scale.setScalar(.64);
+ let skin=texture('snare_bed');skin.wrapS=skin.wrapT=THREE.RepeatWrapping;skin.repeat.set(3,3);
+ let bed=new THREE.Mesh(plane,cache.bed||(cache.bed=new THREE.MeshLambertMaterial({map:skin,alphaTest:.4})));
+ bed.rotation.x=-Math.PI/2;bed.position.y=.35;bed.scale.set(46,46,1);body.add(bed);
+ let palette=['#32203c','#493248','#775371','#272f34','#284241','#48635b','#923b69','#b57b88'];
+ let rods=paths.map((path,i)=>path.map((a,j)=>[cube(body,[0,0,0],[1,1,1],palette[(i%2)*3+(j%6==1?2:1)]),i<8&&j%5===3?cube(body,[0,0,0],[1,1,1],i%2?'#86b778':'#ce819a'):null]));
+ let actor=new THREE.Group(),legs=[],arms=[];
+ body.add(actor);
+ for(let s of [-1,1]){
+  let leg=new THREE.Group();actor.add(leg);leg.position.set(s*2.1,12,0);legs.push(leg);
+  cube(leg,[0,-5,0],[4,10,4],'#605047');cube(leg,[0,-9.5,.35],[4.15,5,4.8],'#332729');
+  cube(leg,[0,-8.2,.35],[4.35,.84,5],'#a37443');
+  cube(leg,[0,-11.55,1],[4.2,.9,5.9],'#1f1721');
+  let arm=new THREE.Group();actor.add(arm);arms.push(arm);arm.position.set(s*6,23,0);
+  cube(arm,[0,-4,0],[4,10,4],'#283444');cube(arm,[0,-9,0],[4.1,.9,4.1],'#c0944f');
+  cube(arm,[0,-10,0],[3.4,2.3,3.4],'#d29974')
+ }
+ cube(actor,[0,17.3,0],[8,13,4.6],'#31415a');cube(actor,[0,17.8,2.38],[2.6,10,.27],'#9f4f38');
+ cube(actor,[0,15,0],[8.3,1.55,4.94],'#432b28');cube(actor,[0,15,2.6],[2,1.53,.4],'#e6ba66');
+ cube(actor,[0,22.8,0],[9.3,2,5.3],'#b25c40');cube(actor,[0,27.5,0],[8,8,8],'#ce9169');
+ cube(actor,[0,30.8,0],[8.45,3,8.4],'#39252a');cube(actor,[0,28,-3],[8.4,5,2.5],'#39252a');
+ for(let s of [-1,1]){cube(actor,[s*2,27.3,4.05],[1.02,1.2,.25],'#302632');cube(actor,[s*3.76,29,.2],[1.1,4,8.1],'#39252a')}
+ cube(actor,[0,32,0],[11.5,.92,10.6],'#242437');cube(actor,[0,33,0],[7.7,1.3,7.7],'#995636');
+ cube(actor,[0,34.6,0],[6.4,2,6.4],'#333348');cube(actor,[-1,36,0],[4,2.2,4.2],'#333348');cube(actor,[-2,37,0],[3,1.5,3],'#333348');
+ let wand=cube(arms[1],[0,-10.5,3.4],[.76,.76,9],'#945d36');
+ let light=cube(arms[1],[0,-10.5,8],[1.26,1.26,1.26],'#a0f0ff');light.material=cache.tip||(cache.tip=new THREE.MeshBasicMaterial({color:0xe5ffff}));
+ let aura=new THREE.PointLight(0x9adfff,0,50);light.add(aura);
+ net={actor,legs,arms,light,aura,rods,grip:0,open:0,enter:0,want:false,lit:false};
+ let ex=$('#extras');ex.innerHTML='<button id="enter">模拟踩入</button><button id="change">模拟照明</button>';
+ $('#enter').onclick=()=>{net.want=!net.want;if(!play)$('#pause').click();$('#enter').textContent=net.want?'退出演示':'模拟踩入';$('#enter').classList.toggle('on',net.want)};
+ $('#change').onclick=()=>{net.lit=!net.lit;if(!play)$('#pause').click();$('#change').textContent=net.lit?'熄灭魔杖':'点亮魔杖';$('#change').classList.toggle('on',net.lit)};
+}
+const deltaV=new THREE.Vector3(),pt=new THREE.Vector3(),prev=new THREE.Vector3(),spur=new THREE.Vector3();
+function rod(o,a,b,r){
+ deltaV.subVectors(b,a);o.position.lerpVectors(a,b,.5);
+ o.scale.set(2*r,2*r,deltaV.length()+.72*r);
+ o.rotation.set(-Math.atan2(deltaV.y,Math.hypot(deltaV.x,deltaV.z)),Math.atan2(deltaV.x,deltaV.z),0,'YXZ');
+}
+function webStep(dt,t){
+ const z=net;let clamp=v=>Math.max(0,Math.min(1,v));
+ z.enter=clamp(z.enter+dt*(z.want?1.21:-1.65));
+ let walk=ease(z.enter),on=z.enter>.64;
+ z.grip=clamp(z.grip+dt*(on&&!z.lit?1.1:-.8));z.open=clamp(z.open+dt*(z.lit?.68:-1.1));
+ z.actor.visible=walk>0;
+ z.actor.position.set(-14*(1-walk),1.3+Math.abs(Math.sin(walk*2*Math.PI)),-23*(1-walk));z.actor.scale.setScalar(ease(walk*4));
+ let step=Math.sin(walk*2*Math.PI)*.58;
+ z.legs[0].rotation.x=step;z.legs[1].rotation.x=-step;
+ z.actor.rotation.z=-.07*z.grip*Math.sin(t*4);
+ z.arms[0].rotation.x=-step-.48*z.grip;z.arms[1].rotation.x=step-.24-z.open*.66;
+ z.light.visible=z.lit;z.aura.intensity=z.lit?410:0;
+ glowing.color.set(z.lit?0x82caff:0xffba61);glowing.intensity=z.lit?140:18;
+ paths.forEach((path,i)=>path.forEach((a,j)=>{
+  let f=j/22,lag=(i*3%8)*.043+f*.17;
+  let k=ease((z.grip-lag)/.52),o=ease((z.open-lag)/.52)*(1-k);
+  if(i>=8){k=0;o=0}
+  let r=a[0]+(a[3]-a[0])*k+(a[6]-a[0])*o;
+  let angle=a[1]+(a[4]-a[1])*k+(a[7]-a[1])*o+.057*f*Math.sin(t*2+i-5*f);
+  let y=a[2]+(a[5]-a[2])*k+(a[8]-a[2])*o+Math.sin(t*2+i+4*f)*f*.57+Math.sin(k*Math.PI)*f*2.8;
+  pt.set(r*Math.cos(angle),y,r*Math.sin(angle));
+  let [link,thorn]=z.rods[i][j];link.visible=!!j;
+  if(j)rod(link,prev,pt,a[9]);if(thorn)rod(thorn,pt,spur.set(pt.x+Math.cos(angle)*1.55,y+1.55,pt.z+Math.sin(angle)*1.55),a[9]*.37);
+  prev.copy(pt);
+ }))
+}
+
+function plant(){
+ subject.clear();leaves=[];
+ let key=active===2?'fluxweed_'+age:list[active][0];
+ for(let a of [-Math.PI/4,Math.PI/4]){
+  let root=new THREE.Group();subject.add(root);sprite(root,key,19,0,0,0,a);leaves.push(root)
+ }
+}
+function choose(i){
+ active=(i+6)%6;let [key,cn,en,kind,description,env,act,icon,name,use,glow]=list[active];
+ seed=425;world.clear();net=null;particles=[];pose=0;clock=0;age=7;resetView();stage.style.setProperty('--glow',glow);
+ $('#label').textContent='NO. 0'+(active+1)+'   /   06';$('h1').textContent=cn;$('em').textContent=en;$('#type').textContent=kind+'　/　'+(active<2?'FAUNA':'FLORA');
+ $('#desc').textContent=description;$('#env').textContent=env;$('#act').textContent=act;
+ $('#loot').innerHTML='<img alt="" src="'+pics[icon]+'"><div><b>'+name+'</b><br>'+use+'</div>';
+ document.querySelectorAll('nav button').forEach((b,n)=>b.classList.toggle('on',n===active));
+ base(active);subject=new THREE.Group();world.add(subject);
+ let ex=$('#extras');ex.innerHTML='';
+ if(active<2){
+  rigid=book[key]||(book[key]=makeRig(key));subject.add(rigid.g);
+  let names=active===0?['盘伏','游动','突袭']:['探土','收拢触须'];
+  names.forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.classList.toggle('on',i===0);b.onclick=()=>{pose=i;clock=0;[...ex.children].forEach(x=>x.classList.toggle('on',x===b));if(!play)$('#pause').click()};ex.append(b)})
+ }else{
+  if(active===5)webPlant();else plant();
+  if(active===2){ex.innerHTML='<label for="growth">生长 7</label><input id="growth" type="range" min="0" max="7" value="7">';
+   $('#growth').oninput=function(){age=+this.value;ex.firstChild.textContent='生长 '+age;plant()}}
+
+ }
+}
+function resetView(){az=active===0?.69:active===5?.59:.24;el=active===0?.41:active===5?.34:.27;scale=1}
+function draw(now){
+ let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(play)clock+=dt;if(spin)az+=dt*.5;
+ let t=clock,w=stage.clientWidth,h=stage.clientHeight;
+ if(w!==renderer.w||h!==renderer.h){renderer.setSize(w,h);renderer.w=w;renderer.h=h}
+ let r=Math.max(active===0?(pose===1?20:16):active===1?17:active===5?21:19,(active===5?24:19)*h/w)/scale;
+ camera.left=-r*w/h;camera.right=r*w/h;camera.top=r;camera.bottom=-r;camera.updateProjectionMatrix();
+ let y=active===0?6:active===1?4.3:active===5?4.5+4*ease(net.enter):6.8;camera.position.set(68*Math.sin(az)*Math.cos(el),y+68*Math.sin(el),68*Math.cos(az)*Math.cos(el));camera.lookAt(0,y,0);
+ glowing.color.set(0xffba61);glowing.intensity=active===0?105:30;
+ if(active<2)animateRig(t);else if(active===5)webStep(play?dt:0,t);else leaves.forEach((b,i)=>{
+  b.rotation.z=Math.sin(t*1.7+i)*.035;b.rotation.x=Math.cos(t*1.3+i)*.035;
+
+ });
+ particles.forEach(([o,v])=>{o.position.y=(v+t*(active===3?1.6:.7))%22-3;o.scale.setScalar(.1+.09*Math.sin(t*1.7+v))});
+ renderer.render(scene,camera);requestAnimationFrame(draw)
+}
+list.forEach((row,i)=>{
+ let b=document.createElement('button');b.innerHTML='<img alt="" src="'+pics[row[7]]+'">'+row[1];b.onclick=()=>choose(i);$('nav').append(b)
+});
+$('#effects').innerHTML='摄魂怪吸取　<img src="'+pics.heal_lock+'">禁疗　<img src="'+pics.mana_lock+'">禁回魔　各 5 秒';
+$('#pause').onclick=()=>{play=!play;$('#pause').textContent=play?'暂停动作':'播放动作'};
+$('#spin').onclick=()=>{spin=!spin;$('#spin').classList.toggle('on',spin)};
+$('#reset').onclick=resetView;
+const c=renderer.domElement;let drag;
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];spin=false;$('#spin').classList.remove('on')};
+c.onpointermove=e=>{if(!drag)return;az-=(e.clientX-drag[0])*.011;el=Math.max(.015,Math.min(1.38,el+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY]};
+c.onlostpointercapture=()=>drag=null;
+c.onwheel=e=>{e.preventDefault();scale=Math.max(.55,Math.min(2.4,scale*Math.exp(-e.deltaY*.001)))};
+window.onkeydown=e=>{if(e.target.type==='range')return;if(e.key==='ArrowLeft')choose(active-1);if(e.key==='ArrowRight')choose(active+1);if(e.key===' '){e.preventDefault();$('#pause').click()}};
+choose(0);requestAnimationFrame(draw);
+</script></body></html>

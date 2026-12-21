@@ -1,7 +1,6 @@
-<style>*{box-sizing:border-box}body{margin:0;background:#10191f;color:#fff3d8;font:16px Microsoft YaHei}main{display:grid;height:100vh;padding:3vw;grid-template:8% 36% 1fr /1fr 1fr;gap:16px}header,section{grid-column:span 2}header{display:flex;align-items:center;justify-content:space-between}section{position:relative;overflow:hidden;background:radial-gradient(#35444d,#1b262e);border-radius:16px}canvas{width:100%;height:100%;touch-action:none;cursor:grab}b,footer{position:absolute;left:22px;top:15px;pointer-events:none}footer{top:auto;bottom:15px}small,footer{color:#acbec3;font-size:14px}aside{position:absolute;right:16px;top:12px}select,button{font:inherit;color:#ffdda0;background:#162028;border:1px solid #53616a;border-radius:6px;padding:4px 10px}button{cursor:pointer} @media(max-width:780px){main{display:flex;flex-direction:column;height:auto}section{height:380px}aside{top:48px}small{display:none}}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#10191f;color:#fff3d8;font:16px Microsoft YaHei}main{display:grid;height:100vh;padding:3vw;grid-template:8% 1fr /1fr 1fr;gap:16px}header,section{grid-column:span 2}header{display:flex;align-items:center;justify-content:space-between}section{position:relative;overflow:hidden;background:radial-gradient(#35444d,#1b262e);border-radius:16px}canvas{width:100%;height:100%;touch-action:none;cursor:grab}b,footer{position:absolute;left:22px;top:15px;pointer-events:none}footer{top:auto;bottom:15px}small,footer{color:#acbec3;font-size:14px}aside{position:absolute;right:16px;top:12px}select,button{font:inherit;color:#ffdda0;background:#162028;border:1px solid #53616a;border-radius:6px;padding:4px 10px}button{cursor:pointer} @media(max-width:780px){main{display:flex;flex-direction:column;height:auto}section{height:380px}aside{top:48px}small{display:none}}</style>
 <main><header><h2>魔法工坊　<small>模型试作　/　01</small></h2><small>拖动旋转　·　滚轮缩放　·　双击复位</small></header>
 <section><b>01　木质魔杖</b><aside><select id=wood></select> <button id=ring>铜环 ✓</button> <button id=flow>杖芯 ✓</button></aside><footer>萤石芯　/　微光沿杖身依次亮起</footer></section>
-<section><b>02　拾金松狸</b><footer>寻宝兽　/　耳簇与环纹蓬尾</footer></section>
 </main>
 <script>
 '橡木 云杉木 白桦木 丛林木 金合欢木 深色橡木 红树木 樱花木 竹块 绯红木 诡异木 苍白橡木'.split(' ').forEach((x,i)=>wood.add(new Option(x,i)))
@@ -20,14 +19,14 @@ let geo=new T.BoxGeometry(...p.to.map((v,j)=>v-p.from[j])),uv=geo.attributes.uv
 Object.values(p.faces).forEach(({uv:[a,b,d,e]},k)=>{for(let j=0;j<4;j++)uv.setXY(k*4+j,(j%2?d:a)/512,1-(j<2?b:e)/512)})
 let m=new T.Mesh(geo,p.name.startsWith('core')?new T.MeshBasicMaterial({color:0x65ffdd}):mat)
 m.name=p.name;m.position.set(...p.origin);m.rotation.z=p.rotation[2]*Math.PI/180;obj.add(m)
-}obj.position.set(i==1?1:0,i?-8:-2,i==1?2:0);dirty=true}
+}obj.position.set(0,-2,0);dirty=true}
 function reset(){root.rotation.set([.32,.24,.53][i],[.2,-.55,-.58][i],i?0:.105,'YXZ');zoom=1;dirty=true}
-load([0,12][i]);reset()
+load(0);reset()
 if(!i){wood.onchange=()=>load(+wood.value);ring.onclick=()=>{brass=!brass;ring.textContent='铜环 '+(brass?'✓':'–')};flow.onclick=()=>{glow=!glow;flow.textContent='杖芯 '+(glow?'✓':'–')}}
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){root.rotation.y+=e.movementX*.012;root.rotation.x+=e.movementY*.012;dirty=true}}
 c.ondblclick=reset;c.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
 new ResizeObserver(()=>{renderer.setSize(el.clientWidth,el.clientHeight,false);dirty=true}).observe(el)
-function draw(t){if(i&&!dirty)return;dirty=false;let a=c.clientWidth/c.clientHeight,h=Math.max(i?12:3.25,12/a)/zoom;Object.assign(cam,{left:-h*a,right:h*a,top:h,bottom:-h});cam.updateProjectionMatrix()
+function draw(t){if(i&&!dirty)return;dirty=false;let a=c.clientWidth/c.clientHeight,h=Math.max(3.25,12/a)/zoom;Object.assign(cam,{left:-h*a,right:h*a,top:h,bottom:-h});cam.updateProjectionMatrix()
 if(!i)for(let m of obj.children){if(m.name.startsWith('brass'))m.visible=brass;if(m.name.startsWith('core')){m.visible=glow;m.material.color.setScalar(.12+.87*(.5+.5*Math.sin(t*.004-m.position.x*2))).multiply(new T.Color(0x75ffeb))}}
 renderer.render(scene,cam)}
 setInterval(()=>draw(performance.now()),45)

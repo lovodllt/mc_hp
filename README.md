@@ -4,15 +4,15 @@
 
 仓库提供可编辑模型、贴图、动画数据、法术素材和构建源码。成品预览和压缩包只在本地生成，未随仓库分发。下文命令用于本地构建与测试。
 
-先查原著，再查官方补充和授权衍生作品，两者都未覆盖的内容才自行设计。详见 AGENTS.md。当前为资产制作阶段，尚未接入 Minecraft。
+先查原著，再查官方补充和授权衍生作品，两者都未覆盖的内容才自行设计。详见 AGENTS.md。现有资产已接入 Minecraft Java 1.20.1 Forge 试玩版。
 
 | 目录 | 内容 |
 | --- | --- |
 | outputs/entities | creatures 生物、hostile 敌对生物、mounts 坐骑、npc 村民 |
-| outputs/blocks | brewing 酿造、wood 木材 |
+| outputs/blocks | brewing 酿造、herbology 草药、wood 木材、decor 装饰 |
 | outputs/biomes | vegetation/trees 下按树种和树形编号存放 |
 | outputs/buildings | 建筑预留 |
-| outputs/items | wands 魔杖、transport 扫帚、food 饮品、festive 烟花 |
+| outputs/items | wands 魔杖、transport 扫帚、food 饮品、festive 烟花、ingredients 药材、potions 药剂 |
 | outputs/spells | combat 战斗法术、patronus 守护神 |
 | outputs/collections | 资产清单和说明，本地生成的预览与打包文件不纳入 Git |
 
@@ -44,7 +44,7 @@ node work/trees/test.cjs
 python -B work/trees/release.py
 ```
 
-## 魔杖和拾金松狸
+## 基础魔杖
 
 ```powershell
 python -B work/build.py
@@ -153,6 +153,8 @@ python -B work/wands/build.py release
 python -B work/catalog.py
 ```
 
-## Minecraft Java 1.20.1 试玩版
+## Minecraft Java 1.20.1 · Forge 模组 0.12.0 试玩版
+
+新增火灰蛇、霍克拉普、流液草、两耳草、毒触手与魔鬼网。生物目录提供可编辑的 Blockbench 模型和带动画的 GLB。魔鬼网的分支模型与动作路径见 [devils_snare](outputs/blocks/herbology/devils_snare)。JAR 与离线预览仅在本地生成。
 
 [游戏内操作](outputs/mods/1.20.1/使用说明.md) · [Forge 构建和测试](work/mod/README.md)

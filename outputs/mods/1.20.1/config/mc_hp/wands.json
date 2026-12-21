@@ -1,0 +1,274 @@
+{
+  "showHints": true,
+  "spellSlots": 5,
+  "craftLimit": 1,
+  "globalCooldown": 2,
+  "combatDelay": 100,
+  "regenDelay": 40,
+  "maxMana": 100.0,
+  "regenPerSecond": 4.0,
+  "interruptChance": 0.25,
+  "failedMana": 0.5,
+  "failedCooldown": 0.5,
+  "misfireChance": 0.1,
+  "misfirePitch": 45.0,
+  "friendlyMisfire": true,
+  "misfires": [
+    "disarm",
+    "stun",
+    "avada",
+    "incendio"
+  ],
+  "innateMax": 60,
+  "trainingMax": 40,
+  "repeatTicks": 100,
+  "repeatGain": 0.25,
+  "tiers": [
+    {
+      "min": 0,
+      "cost": 1.25,
+      "speed": 0.85,
+      "power": 0.85
+    },
+    {
+      "min": 20,
+      "cost": 1.1,
+      "speed": 0.95,
+      "power": 0.95
+    },
+    {
+      "min": 40,
+      "cost": 1.0,
+      "speed": 1.0,
+      "power": 1.0
+    },
+    {
+      "min": 60,
+      "cost": 0.95,
+      "speed": 1.05,
+      "power": 1.05
+    },
+    {
+      "min": 80,
+      "cost": 0.9,
+      "speed": 1.1,
+      "power": 1.1
+    },
+    {
+      "min": 95,
+      "cost": 0.85,
+      "speed": 1.15,
+      "power": 1.15
+    },
+    {
+      "min": 100,
+      "cost": 0.8,
+      "speed": 1.2,
+      "power": 1.2
+    }
+  ],
+  "phoenix": {
+    "attackPower": 1.0,
+    "castTime": 1.0,
+    "stability": 0.95,
+    "bonus": 0.0,
+    "specialty": []
+  },
+  "unicorn": {
+    "attackPower": 0.85,
+    "castTime": 0.75,
+    "stability": 1.0,
+    "bonus": 0.15,
+    "specialty": [
+      "defense",
+      "healing"
+    ]
+  },
+  "dragon": {
+    "attackPower": 1.25,
+    "castTime": 1.0,
+    "stability": 0.85,
+    "bonus": 0.15,
+    "specialty": [
+      "attack",
+      "fire"
+    ]
+  },
+  "disarm": {
+    "mana": 12,
+    "warmup": 15,
+    "cooldown": 30,
+    "gain": 1.0,
+    "reliable": false,
+    "tags": [
+      "attack",
+      "control"
+    ]
+  },
+  "stun": {
+    "mana": 18,
+    "warmup": 24,
+    "cooldown": 50,
+    "gain": 1.0,
+    "reliable": false,
+    "tags": [
+      "attack",
+      "control"
+    ]
+  },
+  "patronus": {
+    "mana": 35,
+    "warmup": 28,
+    "cooldown": 200,
+    "gain": 3.0,
+    "reliable": false,
+    "tags": [
+      "defense"
+    ]
+  },
+  "avada": {
+    "mana": 80,
+    "warmup": 50,
+    "cooldown": 600,
+    "gain": 3.0,
+    "reliable": false,
+    "tags": [
+      "attack",
+      "dark"
+    ]
+  },
+  "lumos": {
+    "mana": 2,
+    "warmup": 6,
+    "cooldown": 5,
+    "gain": 1.0,
+    "reliable": true,
+    "tags": [
+      "utility"
+    ]
+  },
+  "incendio": {
+    "mana": 10,
+    "warmup": 12,
+    "cooldown": 20,
+    "gain": 1.0,
+    "reliable": false,
+    "tags": [
+      "attack",
+      "fire"
+    ]
+  },
+  "accio": {
+    "mana": 8,
+    "warmup": 4,
+    "cooldown": 6,
+    "gain": 1.0,
+    "reliable": false,
+    "tags": [
+      "control",
+      "utility"
+    ]
+  },
+  "disarmRange": 24,
+  "stunRange": 18,
+  "patronusRange": 3,
+  "avadaRange": 24,
+  "incendioRange": 20,
+  "accioRange": 24,
+  "boltRange": 18,
+  "boltInterval": 10,
+  "accioAssistTicks": 30,
+  "boltSpeed": 1.6,
+  "boltDamage": 3.0,
+  "accioSpeed": 1.15,
+  "accioPull": 6.0,
+  "accioMaxPull": 10.0,
+  "accioMinPull": 1.5,
+  "wraithMelee": 7.0,
+  "drainRange": 7.0,
+  "drainDamage": 2.0,
+  "wraithHealth": 44.0,
+  "brewHeal": 6.0,
+  "snakeRange": 6,
+  "juiceTicks": 2400,
+  "gillyTicks": 1200,
+  "snareLight": 9,
+  "venomTicks": 40,
+  "brewBuffTicks": 1800,
+  "mysteryTicks": 160,
+  "drainCooldown": 160,
+  "manaLockTicks": 100,
+  "healLockTicks": 100,
+  "heatSeconds": 3,
+  "brewSeconds": 5,
+  "disarmChance": 0.5,
+  "pushDistance": 4.0,
+  "playerImpulse": 1.22,
+  "fireDamage": 7.0,
+  "fireSpeed": 1.05,
+  "lethalDamage": 1000.0,
+  "stunTicks": 30,
+  "spiritTicks": 300,
+  "fireSeconds": 5,
+  "meteorDeposits": true,
+  "spiritLight": true,
+  "meteorOre": 1,
+  "meteorRadius": 3,
+  "meteorDepth": 2,
+  "groundSpeed": 0.21,
+  "flightSpeed": 0.42,
+  "broomSpeed": 0.52,
+  "verticalSpeed": 0.31,
+  "turnDegrees": 11.0,
+  "acceleration": 0.16,
+  "sprintMultiplier": 1.46,
+  "diveBonus": 0.48,
+  "glideDrag": 0.071,
+  "lookDeadZone": 6.0,
+  "bankDegrees": 21.0,
+  "disarmDamage": 2.0,
+  "stunDamage": 3.0,
+  "wallDamage": 3.0,
+  "collisionDamage": 3.0,
+  "recoverSpeed": 1.4,
+  "recoverRadius": 24.0,
+  "disarmPickupDelay": 4,
+  "recoverDelay": 30,
+  "disarmNpcProps": true,
+  "disarmWandChance": 1.0,
+  "disarmLaunch": 0.71,
+  "wizardInterval": 75,
+  "cruiseTapTicks": 7,
+  "hitMarker": true,
+  "spellVolume": 0.85,
+  "meteorTicks": 64,
+  "meteorCooldown": 85,
+  "meteorTail": 24,
+  "meteorLimit": 6,
+  "meteorHeight": 44.0,
+  "meteorOffset": 42.0,
+  "meteorDistance": 32.0,
+  "meteorReach": 72.0,
+  "cutting": [
+    {
+      "input": "mandrake_root",
+      "tool": "",
+      "output": "root_slices",
+      "count": 2
+    }
+  ],
+  "grinding": [
+    {
+      "input": "root_slices",
+      "tool": "pestle",
+      "output": "root_powder",
+      "count": 1
+    },
+    {
+      "input": "raw_amber",
+      "tool": "pestle",
+      "output": "amber_powder",
+      "count": 2
+    }
+  ]
+}

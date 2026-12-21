@@ -31,6 +31,8 @@ class Checks {
    if(h.result().isOf(Workshop.item(row[1])))variants++;
   }
   var result=h.result();test("BENCH_135",variants==135&&h.onButtonClick(p,0)&&h.parts.isEmpty()&&!h.onButtonClick(p,0)&&Workshop.quantity(p,result.getItem())==1);
+  h.parts.setStack(0,new ItemStack(Items.OAK_PLANKS));h.parts.setStack(1,stack("dragon",1));
+  test("LIMIT",!h.result().isEmpty()&&!h.onButtonClick(p,0)&&h.parts.getStack(1).getCount()==1&&h.parts.getStack(0).getCount()==1&&WandState.remaining(p)==0);
   p.closeHandledScreen();inv.clear();inv.setStack(0,stack("sickle",17));p.getMainHandStack().use(w,p,Hand.MAIN_HAND);
   test("COINS",Workshop.value(p)==493&&p.getMainHandStack().isOf(Workshop.item("galleon")));
   Workshop.shop(p,Hand.MAIN_HAND);
@@ -90,7 +92,7 @@ class Checks {
    var q=BlockPos.ofFloored(p.getEyePos());
    test("FOLLOW",!w.getBlockState(oldLamp).isOf(Spells.light)&&w.getBlockState(q).isOf(Spells.light));
    Wand.cast(w,p,4);
-   test("DARK",!w.getBlockState(q).isOf(Spells.light)&&Spells.lights.isEmpty());
+   test("DARK",!w.getBlockState(q).isOf(Spells.light)&&!Spells.lights.containsKey(p));
   }else if(n==65){
    System.out.println("HP_SPAWN "+p.getMainHandStack()+" AT "+p.getPos());
    System.out.println("HP_SAMPLES "+w.getEntitiesByClass(Beast.class,p.getBoundingBox().expand(24),e->true).size());

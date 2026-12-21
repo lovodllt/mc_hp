@@ -44,13 +44,14 @@ public class Probe{
  }
  void tick(net.minecraft.client.MinecraftClient c){
   if(!started&&c.currentScreen instanceof TitleScreen&&c.getOverlay()==null){
-   started=true;String id=check?"Retest":showcase?"Workshop":"Verify";
+   started=true;String id=check&&Focus.enabled()?"Focus":check?"Retest":showcase?"Workshop":"Verify";
    if(new java.io.File(c.runDirectory,"saves/"+id+"/level.dat").isFile())c.createIntegratedServerLoader().start(c.currentScreen,id);
    else c.createIntegratedServerLoader().createAndStart(id,new LevelInfo(showcase?"魔杖试验场":id,GameMode.CREATIVE,false,Difficulty.NORMAL,true,new GameRules(),DataConfiguration.SAFE_MODE),new GeneratorOptions(1234567,false,false),m->m.get(RegistryKeys.WORLD_PRESET).get(WorldPresets.FLAT).createDimensionsRegistryHolder());
   }
   if(c.player==null||c.world==null||c.getServer()==null)return;
   ++n;
-  if(check){if(n==25){for(var k:Magic.items.keySet())if(Magic.cores.containsKey(k)||k.startsWith("broom_")||k.equals("butterbeer")||k.equals("fireworks"))Rig.get(k);for(var k:Magic.types.keySet())Rig.get(k);System.out.println("HP_RIGS "+Rig.cache.size());}if(n==65||n==86||n==96||n==112||n==141||n==160||n==175||n==210||n==235||n==254||n==263||n==297||n==352){int i=n;var server=c.getServer();server.execute(()->Checks.step(i,server.getPlayerManager().getPlayerList().get(0)));}if(n==200)c.options.hudHidden=true;if(n==203)ScreenshotRecorder.saveScreenshot(c.runDirectory,c.getFramebuffer(),t->{});if(n==205)c.options.hudHidden=false;if(n==268)c.options.hudHidden=true;if(n==289)ScreenshotRecorder.saveScreenshot(c.runDirectory,c.getFramebuffer(),t->{});if(n==293)c.options.hudHidden=false;if(n==368)c.scheduleStop();return;}
+  if(check&&Focus.enabled()){Focus.tick(n,c);return;}
+  if(check){if(n==25){for(var k:Magic.items.keySet())if(Magic.cores.containsKey(k)||k.startsWith("broom_")||k.equals("butterbeer")||k.equals("fireworks"))Rig.get(k);for(var k:Magic.types.keySet())Rig.get(k);System.out.println("HP_RIGS "+Rig.cache.size());}if(n==65||n==86||n==96||n==112||n==141||n==160||n==175||n==210||n==235||n==254||n==263||n==297||n==352){int i=n;var server=c.getServer();server.execute(()->Checks.step(i,server.getPlayerManager().getPlayerList().get(0)));}if(n==200)c.options.hudHidden=true;if(n==203)ScreenshotRecorder.saveScreenshot(c.runDirectory,c.getFramebuffer(),t->{});if(n==205)c.options.hudHidden=false;if(n==268)c.options.hudHidden=true;if(n==289)ScreenshotRecorder.saveScreenshot(c.runDirectory,c.getFramebuffer(),t->{});if(n==293)c.options.hudHidden=false;if(n>=360)CastingTest.tick(n,c);return;}
   if(n==25){
    var server=c.getServer();server.execute(()->{var p=server.getPlayerManager().getPlayerList().get(0);if(showcase)Showcase.create(p);else setup(p);});
   }

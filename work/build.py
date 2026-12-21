@@ -30,7 +30,7 @@ def box(g,x,y,z,a,b,c,col,r=0,wood=False):
 def save(name):
  buf=io.BytesIO();atlas.save(buf,'PNG');src='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
  m=dict(meta=dict(format_version='4.10',model_format='free',box_uv=False),name=name,resolution=dict(width=512,height=512),elements=parts,outliner=list(groups.values()),textures=[dict(name=name+'.png',id='0',uuid=uid(),source=src,internal=True,width=512,height=512,uv_width=512,uv_height=512)])
- target=Path('outputs/items/wands/basic') if name!='coinpine' else Path('outputs/entities/creatures/coinpine')
+ target=Path('outputs/items/wands/basic')
  (target/(name+'.bbmodel')).write_text(json.dumps(m))
  models.append([parts,src])
 gold='d69342';light='ffda7d';dark='503128';mint='65ffdd'
@@ -50,37 +50,10 @@ for name,col,angle in zip(['oak','spruce','birch','jungle','acacia','dark_oak','
  for a,b in [(-3.4,.59),(-2.7,.43),(-2.15,.23)]:
   for s in [-1,1]:box('core',a,2,s*.61,b,.21,.04,mint)
  save(name)
-start()
-fur='286269';deep='183743';cream='ffdda2';red='ce6736'
-box('body',0,5,0,7,8,6,fur)
-box('belly',0,5,3,5,6,1,cream)
-for i,(y,z,w,h,color) in enumerate([(3,-4,4,4,deep),(4,-6,5,5,fur),(6,-8,6,5,fur),(9,-9,6,2,red),(11.5,-9,6,3,fur),(14,-8,5,2,cream),(15.5,-7,4,1,cream)]):
- box('tail',i*.93,y,z,w,h,4,color)
-box('head',0,10,1.6,9,6,7,fur)
-box('chin',0,8,4.7,7,2,1.4,cream)
-box('nose',0,8.8,5.65,2.6,1.6,1.2,cream)
-box('nose',0,9.34,6.32,1.35,.75,.5,'35212a')
-for s in [-1,1]:
- g='ear'+str(s)
- box(g,s*3.3,13.6,1.3,2.7,3.6,2,deep,-s*14)
- box(g,s*3.3,13.65,2.35,1.55,2,.2,red,-s*14)
- box(g,s*3.95,15.68,1.3,1.3,1.35,1.3,gold,-s*14)
- box('head',s*3.8,8.65,4,2.4,1.65,2.6,cream,s*12)
- box('head',s*2.6,10,5.16,2.7,2.5,.35,deep)
- box('head',s*2.4,10,5.42,1.42,1.75,.3,'15131d')
- box('head',s*2.4-.23,10.45,5.6,.47,.48,.1,'fffbe8')
- box('head',s*2.45,11.8,5.2,1.8,.48,.35,gold,s*12)
- box('foot'+str(s),s*2.35,.85,1.4,2.7,1.7,5,deep)
- box('arm'+str(s),s*2.96,5.6,3.15,2,2.6,3.1,fur,s*20)
- box('arm'+str(s),s*1.93,5,4.55,1.7,1.8,1.7,deep,s*20)
-box('treasure',0,5.45,4.65,2.7,2.7,.85,gold,45)
-box('treasure',0,5.45,5.12,1.85,1.85,.18,light,45)
-box('treasure',0,5.45,5.25,.86,.86,.16,'a05424')
-save('coinpine')
 out.joinpath('preview.html').write_text('<!doctype html><meta charset=utf-8><script>'+Path('work/three.js').read_text(encoding='utf8')+'</script><script>const data='+json.dumps(models)+'</script>'+Path('work/ui').read_text(encoding='utf8'),encoding='utf8')
 
 
 import zipfile
 with zipfile.ZipFile(out/'Blockbench.zip','w',zipfile.ZIP_DEFLATED) as z:
- for d in ['items/wands/basic','entities/creatures/coinpine']:
+ for d in ['items/wands/basic']:
   for f in sorted((Path('outputs')/d).glob('*.bbmodel')):z.write(f,f.relative_to('outputs').as_posix())

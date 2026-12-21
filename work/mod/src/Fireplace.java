@@ -52,7 +52,7 @@ class Fireplace extends Block {
    var q=cell(p,d,i);
    if(!w.isInBuildLimit(q)||!w.getWorldBorder().contains(q)||!w.getBlockState(q).isAir()||!w.getOtherEntities(null,new Box(q),e->e instanceof LivingEntity).isEmpty()
       ||ctx.getPlayer()!=null&&!w.canPlayerModifyAt(ctx.getPlayer(),q)){
-    if(!w.isClient&&ctx.getPlayer()!=null)Workshop.note(ctx.getPlayer(),"请在底排正中放置，预留宽 3、高 3、深 1 的空位");
+    if(!w.isClient&&ctx.getPlayer()!=null)Workshop.hint(ctx.getPlayer(),"请在底排正中放置，预留宽 3、高 3、深 1 的空位");
     return null;
    }
   }
@@ -119,7 +119,7 @@ class Fireplace extends Block {
   if(!(world instanceof ServerWorld w))return ActionResult.SUCCESS;
   var root=base(at,s).toImmutable();var n=Network.of(w);var held=p.getMainHandStack();var here=n.entries.get(root);
   if(here==null){
-   if(!held.isOf(Workshop.item("floo_permit")))return msg(p,"尚未联网 · 持飞路网登记证右键，可先用铁砧命名");
+   if(!held.isOf(Workshop.item("floo_permit")))return msg(p,"尚未联网"+Workshop.instructions(" · 持有效凭证登记，可提前命名"));
    String label=held.hasCustomName()?held.getName().getString():"壁炉 "+root.toShortString();
    if(n.entries.values().stream().anyMatch(v->v.name.equals(label)))return msg(p,"名称已占用，请更换名称");
    n.entries.put(root,new Stop(label,p.getUuid()));n.markDirty();if(!p.isCreative())held.decrement(1);
@@ -130,22 +130,22 @@ class Fireplace extends Block {
    String name=held.getName().getString();if(n.entries.values().stream().anyMatch(v->v.name.equals(name)))return msg(p,"名称已占用");
    n.entries.put(root,new Stop(name,here.owner));n.markDirty();return msg(p,"更名为 "+name);
   }
-  if(n.trips.containsKey(root))return msg(p,"飞路网已启动，请走入绿焰");
+  if(n.trips.containsKey(root))return msg(p,"传送已启动");
   var options=new ArrayList<>(n.entries.keySet());options.remove(root);
-  if(options.isEmpty())return msg(p,here.name+" · 请在同一维度登记另一座壁炉");
+  if(options.isEmpty())return msg(p,here.name+" · 当前维度没有其他目的地");
   var tag=p.getPersistentData();int index=tag.contains(CHOICE)?options.indexOf(BlockPos.fromLong(tag.getLong(CHOICE))):-1;
   boolean powder=held.isOf(Workshop.item("floo_powder"));
   if(!powder){
    if(held.isEmpty()||index<0)index=(index+1)%options.size();
    var to=options.get(index);tag.putLong(CHOICE,to.asLong());
-   return msg(p,here.name+" → "+n.entries.get(to).name+"  ·  空手换站，持粉启动");
+   return msg(p,here.name+" → "+n.entries.get(to).name+Workshop.instructions("  ·  空手换站，持适用材料启动"));
   }
-  if(index<0&&options.size()>1)return msg(p,"请先空手右键选择目的地");
+  if(index<0&&options.size()>1)return msg(p,"尚未选择目的地"+Workshop.instructions(" · 空手右键切换"));
   var to=options.get(Math.max(0,index));
-  if(exit(w,to,p)==null)return msg(p,"目的地出口受阻，请清空炉前两格并铺好地面");
+  if(exit(w,to,p)==null)return msg(p,"目的地缺少安全落脚点");
   n.trips.put(root,new Trip(p.getUuid(),to,w.getTime()+300));
   flame(w,root,true);burst(w,root);
-  return msg(p,"前往 "+n.entries.get(to).name+" · 15 秒内走入绿焰，传送时消耗一份飞路粉");
+  return msg(p,"前往 "+n.entries.get(to).name+Workshop.instructions(" · 15 秒内进入，传送时消耗一份材料"));
  }
  static BlockPos exit(ServerWorld w,BlockPos to,PlayerEntity p){
   BlockState s=w.getBlockState(to);if(!(s.getBlock() instanceof Fireplace)||s.get(PART)!=1)return null;
@@ -171,8 +171,8 @@ class Fireplace extends Block {
     }
     if(tr.progress<30){w.scheduleBlockTick(root,this,1);return;}
     var q=exit(w,tr.to,player);
-    if(q==null)msg(player,"出口被挡住，未消耗飞路粉");
-    else if(!player.isCreative()&&Workshop.quantity(player,Workshop.item("floo_powder"))==0)msg(player,"背包内缺少飞路粉");
+    if(q==null)msg(player,"出口受阻，未消耗材料");
+    else if(!player.isCreative()&&Workshop.quantity(player,Workshop.item("floo_powder"))==0)msg(player,"缺少传送材料");
     else{
      if(!player.isCreative())Workshop.take(player,Workshop.item("floo_powder"),1);
      burst(w,root);burst(w,tr.to);

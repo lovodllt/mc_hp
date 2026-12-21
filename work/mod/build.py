@@ -33,13 +33,21 @@ def compileJar(probe=False):
    for p in d.rglob('*'):
     if p.is_file():z.write(p,p.relative_to(d))
  target=cache/('probe.jar' if probe else jarname)
- remap(src,target,True,[cache/'forge.jar'])
+ # TinyRemapper updates an existing ZIP in place, including entries absent from the new input.
+ import uuid
+ staged=cache/(target.stem+'-'+uuid.uuid4().hex+'.jar')
+ remap(src,staged,True,[cache/'forge.jar'])
+ with zipfile.ZipFile(staged) as z:
+  assert z.testzip() is None
+  with zipfile.ZipFile(src) as original:
+   assert {n for n in z.namelist() if not n.endswith('/')}==set(original.namelist())
+ os.replace(staged,target)
  with zipfile.ZipFile(target) as z:assert not z.testzip() and 'META-INF/mods.toml' in z.namelist()
 def launch(probe=True):
- game=cache/'play'
+ game=play_dir
  mods=game/'mods';mods.mkdir(exist_ok=True,parents=True)
  shutil.copy2(cache/'probe.jar',mods/jarname)
- (game/'options.txt').write_text('lang:zh_cn\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nguiScale:3\nclouds:false\nskipMultiplayerWarning:true\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nsoundCategory_master:0.0\n','utf8')
+ (game/'options.txt').write_text('lang:zh_cn\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nguiScale:3\nclouds:false\nskipMultiplayerWarning:true\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nsoundCategory_master:'+('0.22' if (game/'keep.flag').exists() else '0.0')+'\n','utf8')
  natives=cache/'native17';natives.mkdir(exist_ok=True)
  for f in libraries:
   if 'natives-windows' in f.name:
@@ -50,7 +58,13 @@ def launch(probe=True):
  jvm=info['arguments']['jvm'];extra=list(map(fix,jvm[jvm.index('${classpath}')+1:]))
  gameargs=info['arguments']['game']
  args=[java,'-Xmx3G','-XX:ActiveProcessorCount=6','-Dfile.encoding=UTF-8','-Djava.library.path='+str(natives),'-Dorg.lwjgl.librarypath='+str(natives),*extra,'-cp',os.pathsep.join(map(str,[*libraries,version/(name+'.jar')])),info['mainClass'],'--username','AssetTest','--version',name,'--gameDir',game,'--assetsDir',mc/'assets','--assetIndex','5','--accessToken','0','--uuid','00000000000000000000000000000001','--userType','legacy','--width','1200','--height','780',*gameargs[gameargs.index('--launchTarget'):]]
- with (cache/'console.log').open('wb') as log:
+ with play_log.open('wb') as log:
+  if (game/'keep.flag').exists():
+   assert (game/'check.flag').exists()
+   proc=subprocess.Popen(list(map(str,args)),cwd=game,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,
+                         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.DETACHED_PROCESS)
+   print('Interactive game PID',proc.pid)
+   return
   proc=subprocess.Popen(list(map(str,args)),cwd=game,stdout=log,stderr=subprocess.STDOUT)
   try:sys.exit(proc.wait(timeout=185))
   except subprocess.TimeoutExpired:proc.terminate();raise

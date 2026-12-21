@@ -206,7 +206,7 @@ for age in range(8):
  k='mandrake_'+str(age);png('block/'+k,im);variants['age='+str(age)]=dict(model=blk(k))
  j('models/block/'+k,dict(parent='minecraft:block/crop',textures=dict(crop=blk(k))))
 j('blockstates/mandrake',dict(variants=variants))
-tag('mandrake','crops',['blocks'])
+tag('mandrake','crops',['blocks']);tag('dittany','crops',['blocks'])
 data('mc_hp/loot_tables/blocks/mandrake',dict(type='minecraft:block',pools=[dict(rolls=1,entries=[dict(type='minecraft:item',name=hp('mandrake_seeds'))])]))
 
 # Block models use integer voxel dimensions. All four horizontal faces are usable.

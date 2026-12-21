@@ -11,6 +11,17 @@ import java.util.List;
 class Bench extends ScreenHandler{
  final SimpleInventory parts=new SimpleInventory(3);
  final ScreenHandlerContext context;
+ final Property remaining=Property.create(), affinity=Property.create(), hints=Property.create();
+ final PlayerEntity owner;
+ public void sendContentUpdates(){
+  if(!owner.getWorld().isClient){
+   remaining.set(WandState.remaining(owner));
+   String wood=material(parts.getStack(0),0);
+   affinity.set(wood==null?-1:WandState.innate(owner,wood));
+   hints.set(Rules.current.showHints?1:0);
+  }
+  super.sendContentUpdates();
+ }
  static String material(ItemStack stack,int slot){
   var id=Registries.ITEM.getId(stack.getItem());
   String k=id.getPath();
@@ -24,7 +35,7 @@ class Bench extends ScreenHandler{
   return !wood.equals(k)&&Magic.items.containsKey("wand_"+wood+"_dragon_none")?wood:null;
  }
  Bench(int id,PlayerInventory inv,ScreenHandlerContext ctx){
-  super(Workshop.type,id);context=ctx;
+  super(Workshop.type,id);context=ctx;owner=inv.player;addProperty(remaining);addProperty(affinity);addProperty(hints);
   for(int i=0;i<3;i++)addSlot(new Slot(parts,i,30+i*46,42){
    public boolean canInsert(ItemStack s){return material(s,getIndex())!=null;}
    public int getMaxItemCount(){return getIndex()==2?2:1;}
@@ -34,7 +45,7 @@ class Bench extends ScreenHandler{
  ItemStack result(){
   String w=material(parts.getStack(0),0),core=material(parts.getStack(1),1);
   int n=parts.getStack(2).getCount();
-  if(w==null||core==null||n>2||n>0&&material(parts.getStack(2),2)==null)return ItemStack.EMPTY;
+  if(parts.getStack(0).getCount()!=1||parts.getStack(1).getCount()!=1||w==null||core==null||n>2||n>0&&material(parts.getStack(2),2)==null)return ItemStack.EMPTY;
   Item item=Workshop.item("wand_"+w+"_"+core+"_"+List.of("none","single","double").get(n));
   if(item==null)return ItemStack.EMPTY;
   var wand=new ItemStack(item);
@@ -47,6 +58,8 @@ class Bench extends ScreenHandler{
  public boolean canUse(PlayerEntity p){return canUse(context,p,Magic.blocks.get("wand_bench"));}
  public boolean onButtonClick(PlayerEntity p,int id){
   var s=result();if(id!=0||s.isEmpty()||!canUse(p)||p.isSpectator()||p.getWorld().isClient)return false;
+  if(p!=owner||p.currentScreenHandler!=this||WandState.remaining(p)==0)return false;
+  WandState.crafted(p);
   parts.clear();p.getInventory().offerOrDrop(s);
   context.run((w,pos)->w.playSound(null,pos,SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE,SoundCategory.BLOCKS,.8f,1.2f));
   sendContentUpdates();return true;

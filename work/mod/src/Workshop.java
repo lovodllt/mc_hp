@@ -21,8 +21,8 @@ class Workshop {
  static ScreenHandlerType<Bench> type;
  static final List<String> cores=List.of("unicorn","dragon","phoenix");
  static final String[] money={"knut","sickle","galleon"};
- static final String[] offers={"unicorn","dragon","phoenix","mandrake_seeds","willow_sapling","holly_sapling","hawthorn_sapling","pale_oak_blank","floo_powder","floo_box","floo_permit"};
- static final int[] prices={29,87,493,4,9,9,9,12,58,928,493};
+ static final String[] offers={"unicorn","dragon","phoenix","mandrake_seeds","willow_sapling","holly_sapling","hawthorn_sapling","pale_oak_blank","floo_powder","floo_box","floo_permit","dittany_seeds","horklump_juice","fluxweed_seeds"};
+ static final int[] prices={29,87,493,4,9,9,9,12,58,928,493,5,6,12};
  static void blocks(){
   Woods.blocks();Signs.blocks();Spells.register();Minerals.register();Decoration.register();
   Magic.block("mandrake",new Mandrake());
@@ -32,6 +32,12 @@ class Workshop {
  static void entities(){Woods.entities();}
  static void items(){
   Signs.items();Minerals.items();
+  Magic.add("dittany_seeds",new AliasedBlockItem(Magic.blocks.get("dittany"),new Item.Settings()));
+  Magic.add("dittany_leaf",new Item(new Item.Settings()));
+  Magic.add("horklump_juice",new Item(new Item.Settings()));
+  Herbs.items();
+  Magic.add("stirring_spoon",new Item(new Item.Settings().maxCount(1)));
+  for(String k:Brewing.products)Magic.add(k,new Brewing.Draught(k));
   for(String k:List.of("unicorn","dragon","phoenix","brass_ring","pale_oak_blank","mandrake_root","root_slices","root_powder","pestle"))Magic.add(k,new Item(new Item.Settings()));
   for(int i=0;i<3;i++)Magic.add(money[i],new Coin(i));
   for(String s:Woods.species)for(String suffix:List.of("_boat","_chest_boat"))Magic.add(s+suffix,new Woods.Vessel(s+suffix));
@@ -47,6 +53,8 @@ class Workshop {
  static void give(PlayerEntity p,String k,int n){
   while(n>0){int count=Math.min(n,64);p.getInventory().offerOrDrop(new ItemStack(item(k),count));n-=count;}
  }
+ static void hint(PlayerEntity p,String s){if(Rules.current.showHints)note(p,s);}
+ static String instructions(String s){return Rules.current.showHints?s:"";}
  static void note(PlayerEntity p,String s){p.sendMessage(Text.literal(s),true);}
  static int quantity(PlayerEntity p,Item item){
   int n=0;for(ItemStack s:p.getInventory().main)if(s.isOf(item))n+=s.getCount();return n;
@@ -62,9 +70,9 @@ class Workshop {
    var s=p.getStackInHand(hand);if(hand!=Hand.MAIN_HAND)return TypedActionResult.pass(s);
    if(!w.isClient){
     boolean split=p.isSneaking();int to=i+(split?-1:1);
-    if(to<0||to>2){note(p,"右键合并，潜行右键拆分 · 29 纳特 = 1 西可，17 西可 = 1 加隆");return TypedActionResult.fail(s);}
+    if(to<0||to>2){hint(p,"右键合并，潜行右键拆分");return TypedActionResult.fail(s);}
     int rate=Math.min(i,to)==0?29:17,need=split?1:rate;
-    if(quantity(p,this)<need){note(p,"需要 "+need+" 枚"+s.getName().getString());return TypedActionResult.fail(s);}
+    if(quantity(p,this)<need){note(p,"数量不足 · 需要 "+need+" 枚");return TypedActionResult.fail(s);}
     take(p,this,need);give(p,money[to],split?rate:1);note(p,"兑换完成 · 总值 "+value(p)+" 纳特");
     p.getItemCooldownManager().set(item(money[to]),8);
    }
@@ -78,7 +86,7 @@ class Workshop {
   String key="mc_hp_offer";var data=p.getPersistentData();int i=Math.floorMod(data.getInt(key),offers.length);
   if(held.isOf(Items.EMERALD)||held.isOf(item("root_powder"))){
    boolean gem=held.isOf(Items.EMERALD);held.decrement(1);give(p,gem?"sickle":"knut",gem?1:9);
-   note(p,gem?"绿宝石兑换 1 银西可":"根粉售出 · 获得 9 铜纳特");return ActionResult.SUCCESS;
+   note(p,"兑换完成 · 总值 "+value(p)+" 纳特");return ActionResult.SUCCESS;
   }
   if(held.getItem() instanceof Coin){
    int cost=prices[i],balance=value(p);
@@ -92,7 +100,7 @@ class Workshop {
    if(data.contains(key))i=(i+1)%offers.length;
    data.putInt(key,i);
   }
-  note(p,item(offers[i]).getName().getString()+" · "+prices[i]+" 纳特 | 空手换页 · 持币购买 · 绿宝石或根粉换钱");
+  note(p,item(offers[i]).getName().getString()+" · "+prices[i]+" 纳特"+instructions(" | 空手换页 · 持币购买 · 持货兑换"));
   return ActionResult.SUCCESS;
  }
  static class Fixture extends Block{
@@ -114,15 +122,13 @@ class Workshop {
    if(!cut&&!key.equals("mortar"))return ActionResult.PASS;
    if(!w.isClient){
     ItemStack s=p.getMainHandStack();
-    if(!cut&&s.isOf(item("raw_amber"))&&p.getOffHandStack().isOf(item("pestle"))){
-     s.decrement(1);give(p,"amber_powder",2);
-     w.playSound(null,pos,SoundEvents.BLOCK_GRINDSTONE_USE,SoundCategory.BLOCKS,.65f,1.2f);
-     return ActionResult.SUCCESS;
+    var recipes=cut?Rules.current.cutting:Rules.current.grinding;
+    var match=recipes.stream().filter(r->s.isOf(item(r.input()))&&
+      (r.tool().isEmpty()||p.getOffHandStack().isOf(item(r.tool())))).findFirst();
+    if(match.isEmpty()){
+     hint(p,cut?"主手持适用原料右键加工":"主手持原料，副手持适用工具");return ActionResult.SUCCESS;
     }
-    if(!s.isOf(item(cut?"mandrake_root":"root_slices"))||(!cut&&!p.getOffHandStack().isOf(item("pestle")))){
-     note(p,cut?"主手持曼德拉草根右键切片":"主手拿根片或粗琥珀，副手拿研磨杵");return ActionResult.SUCCESS;
-    }
-    s.decrement(1);give(p,cut?"root_slices":"root_powder",cut?2:1);
+    var recipe=match.get();s.decrement(1);give(p,recipe.output(),recipe.count());
     w.playSound(null,pos,cut?SoundEvents.BLOCK_WOOD_HIT:SoundEvents.BLOCK_GRINDSTONE_USE,SoundCategory.BLOCKS,.65f,1.2f);
    }
    return ActionResult.SUCCESS;
@@ -142,8 +148,8 @@ class Workshop {
   public ActionResult onUse(BlockState state,World w,BlockPos pos,PlayerEntity p,Hand hand,BlockHitResult hit){
    if(p.getStackInHand(hand).isOf(Items.BONE_MEAL))return ActionResult.PASS;
    if(!w.isClient){
-    if(!isMature(state)){note(p,"幼株 · "+getAge(state)+" / 7，成熟后戴耳罩空手拔取");return ActionResult.SUCCESS;}
-    if(!p.getStackInHand(hand).isEmpty()){note(p,"戴好耳罩，空手右键拔取 · 六格内旁人也要戴耳罩");return ActionResult.SUCCESS;}
+    if(!isMature(state)){note(p,"生长进度 · "+getAge(state)+" / "+getMaxAge()+instructions(" · 成熟后做好防护再采收"));return ActionResult.SUCCESS;}
+    if(!p.getStackInHand(hand).isEmpty()){hint(p,"空手采收 · 周围六格内所有人需做好听力防护");return ActionResult.SUCCESS;}
     boolean safe=p.getEquippedStack(EquipmentSlot.HEAD).isOf(item("earmuffs"));
     cry(w,pos,true);w.removeBlock(pos,false);
     if(safe){give(p,"mandrake_root",1);give(p,"mandrake_seeds",1+w.random.nextInt(2));}

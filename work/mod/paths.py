@@ -3,6 +3,8 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parents[1]
 cache=base/'cache'
+play_dir=cache/('recheck' if os.getenv('HP_RECHECK')=='1' else 'play')
+play_log=cache/('recheck.log' if play_dir.name=='recheck' else 'console.log')
 cache.mkdir(exist_ok=True)
 mc=Path(os.getenv('MC_HOME',r'E:\Game\Minecraft\.minecraft'))
 name='MC Harry Potter Forge 1.20.1'

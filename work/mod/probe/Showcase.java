@@ -59,7 +59,7 @@ public class Showcase{
   specimen(w,"pygmy_puff_purple",1,3.64,180);
   specimen(w,"yueyue",.0,4.16,180);specimen(w,"niffler",-1.37,4.8,186);
   place(w,4,0,4,Magic.blocks.get("cauldron"));
-  String[] others={"apothecary","librarian","watch","coinpine","mimic","werewolf","wraith"};
+  String[] others={"apothecary","librarian","watch","mimic","werewolf","wraith"};
   for(int q=0;q<others.length;q++)specimen(w,others[q],-8.5,8-2*q,-90);
   for(int x=4;x<9;x++)for(int h=0;h<3;h++)place(w,x,h,-7,Blocks.STONE_BRICKS);
   for(int x:new int[]{4,6,8}){
