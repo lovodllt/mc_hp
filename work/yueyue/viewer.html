@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>yueyue怪 · 生物图鉴</title>
+<style>
+*{box-sizing:border-box}body{background:#101025;color:#fff7dc;margin:0;font:15px "Microsoft Yahei",sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+header,footer,nav{display:flex;align-items:center;gap:10px}header,footer{position:absolute;left:4vw;right:4vw;justify-content:space-between;flex-wrap:wrap}
+header{top:4vh}footer{bottom:4vh}small{display:block;letter-spacing:.18em;color:#ffdb76;font:14px Georgia;letter-spacing:.19em}h1{font:600 34px Georgia,'Microsoft Yahei';margin:3px 0}span{font-size:13px;color:#d1d6ee}
+select,button{font:inherit;color:#eeeaff;cursor:pointer;background:#252841ba;border:1px solid #a9aed456;border-radius:8px;padding:9px 17px}button[aria-pressed=true],button:hover{background:#ffe480;color:#32221f;border-color:#ffe480}input{width:min(25vw,340px);accent-color:#ffdd69}
+@media(max-width:840px){header,footer{gap:8px}nav{gap:5px}select,button{font-size:13px;padding:7px 8px}input{width:37vw}header{top:3vh}footer{justify-content:center}span{display:none}h1{font-size:26px}small{font-size:11px}}
+@media(max-width:460px){nav{flex-wrap:wrap;justify-content:center;gap:4px}select,button{padding:6px;font-size:12px}header{justify-content:center}header div{display:flex;align-items:center;gap:8px}h1{font-size:21px}}
+@media(max-height:480px){header{top:2vh}footer{bottom:2vh}h1{font-size:18px}small,span{display:none}nav{gap:4px}select,button{font-size:12px;padding:5px}}
+</style><canvas></canvas><header><div><small>✦　MAGICAL CREATURES</small><h1>yueyue怪</h1></div><nav><span>拖动旋转　·　滚轮缩放　</span><select aria-label="观察角度" id="angle"><option value="free">自由视角</option><option value="front">正面</option><option value="side">侧面</option><option value="top">俯视</option></select><button id="track" aria-pressed="true">跟随鼠标</button><button id="fx" aria-pressed="true">黏液痕迹</button><button id="bg">纯色背景</button><button id="reset">复位</button></nav></header>
+<footer><nav><button data-a="idle">待机</button><button data-a="look">张望</button><button data-a="wriggle">蠕动</button><button data-a="bounce">弹跳</button></nav><nav><input aria-label="进度" id="time" type="range" min="0" max="1" step=".001" value="0"><button id="slow">慢放</button><button id="play">暂停</button></nav></footer>
+<script type="importmap">IMPORTMAP</script>
+<script type=module>
+import * as T from 'three'
+import {GLTFLoader} from 'loader'
+const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d'),render=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,120)
+const glb=await new GLTFLoader().parseAsync(Uint8Array.from(atob('GLB64'),c=>c.charCodeAt(0)).buffer,'')
+const actor=glb.scene,mix=new T.AnimationMixer(actor);scene.add(actor)
+actor.traverse(m=>{
+ if(!m.isMesh)return
+ if(m.material.transparent){
+ m.material=m.material.clone();m.material.depthWrite=false;m.renderOrder=m.name=='pearls'?1:2
+ m.material.roughness=.56
+ }
+})
+scene.add(new T.HemisphereLight(0xfffaff,0xceb9d6,1.45))
+for(let [x,y,z,c,k] of [[-3,6,5,0xfff3ca,2.23],[5,3,-4,0xffd56d,1.9],[2,1,4,0xffe8c6,.69]]){
+ const l=new T.DirectionalLight(c,k);l.position.set(x,y,z);scene.add(l)
+}
+let W,H,clock=0,duration=0,mode='',playing=true,zoom=1,yaw=.22,elev=.49,fx=true,plain=false,speed=1,last=0,drag,clip
+const {sin,cos,PI,exp,min,max}=Math,TAU=PI*2
+const base=new T.Vector3(),root=actor.getObjectByName('jelly')
+/*WAKE*/
+function project(v){v.project(cam);return [(v.x+1)*W/2,(1-v.y)*H/2]}
+function at(p){return project(p.localToWorld(new T.Vector3()))}
+function haze(x,y,r,col,degree=1){
+ if(r<=.05)return
+ g.save();g.translate(x,y);g.scale(1,degree);let grad=g.createRadialGradient(0,0,0,0,0,r)
+ grad.addColorStop(0,col);grad.addColorStop(1,col.slice(0,7)+'00');g.fillStyle=grad;g.fillRect(-r,-r,r*2,r*2);g.restore()
+}
+let seed=333
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const stars=Array.from({length:86},()=>[rand(),rand(),rand(),rand()])
+function sceneArt(u){
+ g.fillStyle='#292e45';g.fillRect(0,0,W,H)
+ if(plain)return
+ let gr=g.createLinearGradient(0,0,0,H)
+ for(let [p,c] of [[0,'#101128'],[.52,'#3a3560'],[.696,'#68618a'],[.7,'#413e6c'],[1,'#11132c']])gr.addColorStop(p,c)
+ g.fillStyle=gr;g.fillRect(0,0,W,H)
+ haze(.55*W,.58*H,.7*W,'#c5816b59',.52)
+ let s=Math.max(2,Math.round(H/150)),water=Math.max(0,Math.floor((.43-.43*elev)*H/s)*s)
+ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.floor(x/s)*s,Math.floor(y/s)*s,s*w,s*h)}
+ seed=134
+ for(let j=0;j<3;j++){
+  for(let x=-25*s;x<W+26*s;){
+   let h=Math.floor((rand()*33+12-j*6+35*Math.pow(Math.abs(x/W-.5)*2,4))),y=water-h*s,b=3+Math.floor(rand()*3)
+   let col=['#4b426b','#302f55','#222544'][j]
+   for(let k=0;k<b && k*2<h;k++)rect(x-k*s,y+2*k*s,k*2+1,h-k*2+1,col)
+   x+=Math.floor(rand()*4+b)*s
+  }
+ }
+ let land=g.createLinearGradient(0,water,0,H)
+ land.addColorStop(0,'#464263');land.addColorStop(.27,'#474266');land.addColorStop(.68,'#31304d');land.addColorStop(1,'#191c35')
+ g.fillStyle=land;g.fillRect(0,water,W,H-water)
+ floorTiles(water)
+ for(let i=0;i<2;i++)for(let j=0;j<80;j++){
+  let x=i*W+(i?-1:1)*rand()**2*W*.34,y=H*(.78+rand()*.24),h=Math.round(1+rand()*11+(1-Math.min(1,Math.abs(x-i*W)*5/W))*20)
+  let c=rand()<.66?'#13162f':'#1a1e3a'
+  rect(x,y,Math.floor(rand()*13+6),3,c)
+  if(rand()<.7){
+   rect(x,y-h*s,1,h,c)
+   for(let k=0;k<4;k++)rect(x+s*(k+1)*(i?-1:1),y-(h-4+k)*s,1,3,c)
+   if(rand()<.35)rect(x-s,y-h*s,2,4,'#794b5d')
+  }
+ }
+ for(let [a,b,c,d] of stars){
+  const x=a*W+s*2*sin(TAU*u+d*52),y=b*H+s*2*sin(TAU*u+c*55),k=(.53+.45*cos(TAU*u+c*35))
+  if(b>.65&&a>.28&&a<.75)continue
+  g.globalAlpha=k
+  if(c>.53)haze(x,y,s*5,'#ffc05064')
+  g.fillStyle=c>.53?'#ffdd83':'#dbd8ff'
+  let l=s*(.28+.63*d);g.fillRect(x-l/2,y-l/2,l,l)
+  if(d>.88){g.fillRect(x-1.8*l,y-l*.19,3.6*l,l*.38);g.fillRect(x-l*.19,y-l*1.8,l*.38,l*3.6)}
+ }g.globalAlpha=1
+}
+function select(k){
+ mix.stopAllAction();mode=k;clip=mix.clipAction(T.AnimationClip.findByName(glb.animations,k));clip.reset().play()
+ duration=clip.getClip().duration;clock=0
+ document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===k))
+}
+let track=true,px=0,py=0,loc=0,aim=0,dt=0,lookX=0,lookY=0
+const eyes=['pupil_left','pupil_right'].map(s=>actor.getObjectByName(s))
+function draw(){
+ let u=clock/duration,ratio=W/H,h=max(mode=='bounce'?2.00:1.72,(mode=='wriggle'?3.75:3.18)/ratio)/zoom,cy=mode=='bounce'?.566:mode=='wriggle'?.19:.288
+ cam.top=-(cam.bottom=-h/2);cam.left=-(cam.right=h*ratio/2)
+ cam.position.set(12*sin(yaw)*cos(elev),cy+12*sin(elev),12*cos(yaw)*cos(elev))
+ cam.lookAt(0,cy,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+ const moving=mode==='wriggle'
+ const lead=moving?stride(clock)/(step.cycles*step.distance)-smooth(3.12,4,clock):0
+ actor.position.x=.1875+(moving?.42-1.18*lead:0)
+ actor.position.z=moving?pathZ(stride(clock)):0
+ mix.setTime(clock)
+ if(aim>.001){
+  const tmp=new T.Quaternion().setFromEuler(new T.Euler(lookY*.08,lookX*.117,0,'ZYX'))
+  for(const node of eyes)node.quaternion.slerp(tmp,aim)
+ }
+ actor.updateMatrixWorld(true)
+ let [x,y]=project(root.localToWorld(new T.Vector3(0,.34,0))),sc=H/h
+ root.getWorldPosition(base)
+ sceneArt(u)
+ updateWake(clock)
+ let floor=project(new T.Vector3(base.x,-.012,base.z))
+ let airborne=max(0,base.y-.39)
+ const pitch=Math.max(.04,Math.abs(sin(elev)))
+ haze(floor[0],floor[1],sc*1.28,'#0c061de9',pitch+.128)
+ haze(floor[0],floor[1],sc*1.08,'#080415ed',pitch+.041)
+ if(!plain)haze(floor[0],floor[1],sc*.97,'#ffad1534',pitch+.076)
+ haze(x,y,.86*sc,'#ffcd3747',.8)
+ render.render(scene,cam);g.drawImage(render.domElement,0,0)
+
+ $('#time').value=u
+}
+function resize(){let s=min(devicePixelRatio,2,1920/innerWidth);W=canvas.width=Math.round(innerWidth*s);H=canvas.height=Math.round(innerHeight*s);render.setSize(W,H,false);draw()}
+function play(v){playing=v;if(!v){loc=0;aim=0;}$('#play').textContent=v?'暂停':'播放'}
+$('#angle').onchange=e=>{
+ const poses={free:[.22,.49],front:[0,0],side:[PI/2,0],top:[0,PI/2]}
+ const v=poses[e.target.value];yaw=v[0];elev=v[1];zoom=1;loc=aim=0;draw()
+}
+function reset(){$('#angle').value='free';loc=aim=0;yaw=.22;elev=.49;zoom=1;draw()}
+select('wriggle');clock=0;resize()
+window.onresize=resize
+$('#track').onclick=()=>{track=!track;$('#track').setAttribute('aria-pressed',track);loc=0;aim=0;draw()}
+canvas.addEventListener('pointermove',e=>{
+ if(!track||drag||!playing)return
+ px=max(-1,min(1,(e.clientX/innerWidth-.45)*3.1));py=max(-1,min(1,(e.clientY/innerHeight-.43)*2.9))
+ loc=performance.now()+1650
+})
+canvas.addEventListener('pointerleave',()=>loc=0)
+canvas.addEventListener('pointerdown',()=>{loc=0;aim=0})
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{select(b.dataset.a);play(true);draw()})
+$('#play').onclick=()=>play(!playing)
+$('#slow').onclick=()=>{speed=speed===1?.35:1;$('#slow').setAttribute('aria-pressed',speed!==1)}
+$('#bg').onclick=()=>{plain=!plain;$('#bg').textContent=plain?'夜景':'纯色背景';draw()}
+$('#fx').onclick=()=>{fx=!fx;$('#fx').setAttribute('aria-pressed',fx);draw()}
+$('#time').oninput=e=>{play(false);clock=(+e.target.value)*duration;draw()}
+$('#reset').onclick=reset
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+canvas.onpointermove=e=>{if(drag){$('#angle').value='free';yaw-=(e.clientX-drag[0])*.009;elev=min(1.45,max(-1.45,elev+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];draw()}}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onwheel=e=>{e.preventDefault();zoom=max(.52,min(2.5,zoom*exp(-e.deltaY*.001)));draw()}
+function tick(now){if(playing){
+ let s=1-exp(-min(.06,(now-last)/1000)*12)
+ aim+=((track&&now<loc?1:0)-aim)*s
+ lookX+=(px-lookX)*s;lookY+=(py-lookY)*s
+ clock=(clock+min(.06,(now-last)/1000)*speed)%duration;draw()}last=now;requestAnimationFrame(tick)}
+window.motionProbe=t=>[stride(t),phaseAt(t).rear*step.distance,raster(t),Math.max(...birth)];window.wakeTest=()=>strips.visible;window.wakeCount=t=>raster(t)
+window.measureSlime=t=>{
+ raster(t)
+ let rows=new Set()
+ for(let i=0;i<birth.length;i++)if(rgba[i*4+3]>0)rows.add(Math.floor(i/nx))
+ return rows.size
+};window.eyeTest=()=>eyes.map(n=>n.quaternion.toArray());window.snap=(k,u,a=.22,b=.49,s=1,p=false)=>{play(false);aim=0;loc=0;if(k!==mode)select(k);clock=u*duration;yaw=a;elev=b;zoom=s;plain=p;draw();return canvas.toDataURL('image/jpeg',.955).split(',')[1]}
+requestAnimationFrame(tick)
+</script></html>

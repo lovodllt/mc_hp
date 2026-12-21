@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="mc_hp"
+version="0.3.0"
+displayName="MC Harry Potter"
+description="Wandcraft, magical creatures, herbology, enchanted minerals, furnishings and Floo travel."
+[[dependencies.mc_hp]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.20,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.mc_hp]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

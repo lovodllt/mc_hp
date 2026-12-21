@@ -100,3 +100,59 @@ python -B work/folio/showcase.py
 python -B work/folio/release.py
 node work/folio/offline.cjs
 ```
+
+## 原创生物 yueyue怪
+
+[模型与动画说明](outputs/entities/creatures/yueyue/README.md)。该生物按用户草图和体形修正制作。脚本从项目根目录运行，复用 work/thestral_v2 的节点和动画导出代码。
+
+```powershell
+python -B work/yueyue/build.py
+python -B work/yueyue/verify.py
+python -B work/yueyue/pack.py
+node work/yueyue/test.cjs movie
+python -B work/yueyue/release.py
+```
+
+## 月夜 · 四种实体
+
+[月痴兽](outputs/entities/creatures/mooncalf/README.md)、[蒲绒绒](outputs/entities/creatures/puffskein/README.md)、[狼人](outputs/entities/hostile/werewolf/README.md)和[黑巫师](outputs/entities/hostile/dark_wizard/README.md)各自包含四段动画。每种实体分别存放模型、贴图、动画和设定出处。GLB 默认收起长舌和施法闪光，Blockbench 的编辑视图保留展开部件，播放待机即可查看收起状态。
+
+从仓库根目录运行以下命令。复用 work/folio、work/thestral_v2 的导出组件，离线预览和视频另需本机 Three.js、Puppeteer、Edge 和 FFmpeg。四格视频为便于比较，统一将代表动作放映为 4 秒。原始时长见各模型的 asset.json。
+
+```powershell
+python -B work/moonlit/build.py
+python -B work/moonlit/pack.py
+node work/moonlit/test.cjs movie
+python -B work/moonlit/release.py
+python -B work/catalog.py
+```
+
+
+## 侏儒蒲
+
+[粉色](outputs/entities/creatures/pygmy_puff/pink/README.md)和[紫色](outputs/entities/creatures/pygmy_puff/purple/README.md)使用独立贴图和骨骼动画。对比预览同时读取普通蒲绒绒的 GLB，使用同一台相机显示三只生物。以下命令在普通蒲绒绒完成构建后运行。
+
+```powershell
+python -B work/moonlit/build.py pygmy_puff_pink pygmy_puff_purple
+python -B work/moonlit/pygmy_pack.py
+node work/moonlit/pygmy_test.cjs
+python -B work/moonlit/pygmy_pack.py release
+python -B work/catalog.py
+```
+
+
+## 魔杖工坊
+
+[部件与接入说明](outputs/items/wands/modular/README.md)。工坊复用基础杖木参数和三套新增木板的颜色。以下命令生成本地离线工坊，遍历检查所有组合，保存三套示例并重新载入检查贴图与骨骼动画。网页、截图、压缩包只用于本地预览。
+
+```powershell
+python -B work/wands/build.py
+node work/wands/test.cjs
+node work/wands/verify.cjs
+python -B work/wands/build.py release
+python -B work/catalog.py
+```
+
+## Minecraft Java 1.20.1 试玩版
+
+[游戏内操作](outputs/mods/1.20.1/使用说明.md) · [Forge 构建和测试](work/mod/README.md)

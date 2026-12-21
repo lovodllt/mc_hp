@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>侏儒蒲 · 毛色与体型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#131329;color:#fcf4ec;font:15px "Microsoft YaHei",sans-serif}
+canvas{display:block;cursor:grab;touch-action:none;width:100vw;height:100dvh;outline:none}
+header,footer{position:absolute;left:4.5vw;right:4.5vw;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{top:5vh}footer{bottom:5vh;justify-content:center}h1{margin:0;font-size:24px;letter-spacing:2px}small{color:#ebccac;font:13px Georgia;letter-spacing:2px}
+nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center}header nav{margin-left:auto}button{font:inherit;cursor:pointer;color:#f9f1ff;background:#221f36a8;border:1px solid #fff3;border-radius:8px;padding:8px 16px}
+button[aria-pressed=true]{background:#f4d7bd;color:#2e2431}button:hover{border-color:#eed3ba}
+input{accent-color:#f4d7bd;width:18vw}#hint{position:absolute;top:calc(5vh + 52px);left:4.5vw;color:#c8bdd5;font-size:13px}
+@media(max-width:760px){header,footer{justify-content:center;gap:6px}header nav{margin:0}#hint{display:none}header{top:3vh}footer{bottom:3vh}button{padding:6px 8px;font-size:13px}input{width:36vw}h1{font-size:19px}}
+</style>
+<canvas aria-label="模型视图，拖动旋转，滚轮缩放"></canvas>
+<header><h1>侏儒蒲</h1><small>PYGMY PUFF</small><nav id="models"><button data-id="pair">双色</button><button data-id="pink">粉色</button><button data-id="purple">紫色</button><button data-id="size">和蒲绒绒比大小</button></nav></header>
+<div id="hint">拖动旋转 · 滚轮缩放</div>
+<footer><nav id="actions"><button data-k="idle">待机</button><button data-k="leap">弹跳</button><button data-k="hum">轻颤</button><button data-k="lick">伸舌觅食</button></nav>
+<input id="seek" aria-label="进度" type="range" min="0" max="1" step=".001" value="0"><button id="play">暂停</button><button id="reset">复位</button></footer>
+<script type="importmap">IMPORTMAP</script>
+<script type=module>
+import * as T from 'three'
+import {GLTFLoader} from 'loader'
+const files=FILES,loader=new GLTFLoader(),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,30),$=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d')
+const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+scene.add(new T.HemisphereLight(0xffedf6,0xbbaccd,1.25))
+for(let [x,y,z,color,p] of [[-4,7,3,0xffedda,2.3],[3,4,-4,0xbcdfff,3.1],[2,1,5,0xffe8ef,1.2]]){
+ let l=new T.DirectionalLight(color,p);l.position.set(x,y,z);scene.add(l)
+}
+const models=[]
+for(let [id,src] of Object.entries(files)){
+ const m=await loader.parseAsync(Uint8Array.from(atob(src),v=>v.charCodeAt(0)).buffer,'')
+ const mount=new T.Group();mount.add(m.scene);scene.add(mount)
+ models.push({id,m,mount,mixer:new T.AnimationMixer(m.scene)})
+}
+let id='pair',mode='idle',W,H,yaw=0,el=.145,zoom=1,time=0,playing=true,last=performance.now(),drag
+function reset(){yaw=mode==='lick'?-.81:0;el=mode==='lick'?.29:.145;zoom=1}
+function select(i,k){
+ id=i;mode=k;time=0;reset()
+ for(let b of document.querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===i)
+ for(let b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===k)
+ for(let o of models){
+  o.mount.visible=id===o.id||id==='size'||id==='pair'&&o.id!=='puffskein'
+  o.mixer.stopAllAction();o.action=o.mixer.clipAction(T.AnimationClip.findByName(o.m.animations,k)).reset().play()
+ }
+}
+function draw(){
+ let compare=id==='size',pair=id==='pair',lick=mode==='lick',leap=mode==='leap'
+ let ar=W/H,width=compare?2.25:pair?1.28:.7,span=compare?1.36:.77
+ if(lick){width*=1.4;span*=1.13}
+ if(leap)span*=1.31
+ let h=Math.max(width/ar,span)/zoom,y=compare?.363:.204
+ if(leap)y*=1.42
+ cam.left=-h*ar/2;cam.right=-cam.left;cam.top=h/2;cam.bottom=-h/2
+ cam.position.set(0,y+6*Math.sin(el),6*Math.cos(el));cam.lookAt(0,y,0);cam.updateProjectionMatrix()
+ let bg=g.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,Math.max(W*.65,H*.72))
+ for(let [q,color] of [[0,'#826682'],[.5,'#4c4466'],[1,'#1c1b33']])bg.addColorStop(q,color)
+ g.fillStyle=bg;g.fillRect(0,0,W,H)
+ for(let [j,o] of models.entries()){
+  if(!o.mount.visible)continue
+  const big=j===2,s=big?1:.56,offset=compare?[-.73,-.19,.55][j]:pair?[-.28,.28][j]:0
+  const x=offset*(lick?1.42:1)+(lick?.13*s:0)
+  o.mount.position.x=x;o.mount.rotation.y=yaw+(lick?0:compare?(.16-.17*j):pair?(.205-.41*j):-.25)
+  const duration=o.action.getClip().duration
+  o.action.time=(time+(mode==='idle'?j*.23:0))%duration;o.mixer.update(0)
+  g.save();g.translate(W/2+x*H/h,H*(.5+y*Math.cos(el)/h));g.scale(s*H/h*.59,s*H/h*(.07+Math.max(0,Math.sin(el))*.4))
+  let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,'#180c2ab8');grad.addColorStop(1,'#130d2500')
+  g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore()
+ }
+ r.render(scene,cam);g.drawImage(r.domElement,0,0)
+ $('seek').value=(time%models[0].action.getClip().duration)/models[0].action.getClip().duration
+}
+function resize(){let d=Math.min(1.6,devicePixelRatio,2048/innerWidth);W=c.width=Math.round(innerWidth*d);H=c.height=Math.round(innerHeight*d);r.setSize(W,H,false);draw()}
+function play(p){playing=p;$('play').textContent=p?'暂停':'播放'}
+for(let b of document.querySelectorAll('[data-id]'))b.onclick=()=>{select(b.dataset.id,mode);draw()}
+for(let b of document.querySelectorAll('[data-k]'))b.onclick=()=>{select(id,b.dataset.k);play(true);draw()}
+$('seek').oninput=e=>{play(false);time=Math.min(.999,+e.target.value)*models[0].action.getClip().duration;draw()}
+$('play').onclick=()=>play(!playing);$('reset').onclick=()=>{reset();draw()}
+c.onwheel=e=>{zoom=Math.max(.5,Math.min(3,zoom*Math.exp(-.001*e.deltaY)));draw()}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+c.onlostpointercapture=()=>drag=null
+c.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;el=Math.max(-.7,Math.min(1.52,el+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];draw()}
+function tick(t){if(playing){time+=Math.min(.06,(t-last)*.001);draw()}last=t;requestAnimationFrame(tick)}
+select(id,mode);resize();window.onresize=resize;requestAnimationFrame(tick)
+window.inspectFrame=(t)=>{play(false);time=t;draw();return c.toDataURL('image/jpeg',.965).split(',')[1]}
+</script></html>

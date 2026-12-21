@@ -1,0 +1,63 @@
+{
+  "id": "werewolf",
+  "title": "狼人",
+  "category": "hostile",
+  "source": "werewolf.bbmodel",
+  "exchange": "werewolf.glb",
+  "base_color": "werewolf.png",
+  "emissive": "werewolf_emissive.png",
+  "texture": 256,
+  "bones": 21,
+  "cubes": 99,
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "bind_pose_dimensions_xyz_blocks": [
+    0.7459,
+    1.4413,
+    2.5869
+  ],
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    },
+    "stalk": {
+      "seconds": 1.25,
+      "loop": true,
+      "in_place": true
+    },
+    "howl": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    },
+    "pounce": {
+      "seconds": 1.5,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "labels": [
+    "警戒",
+    "潜行",
+    "仰啸",
+    "扑咬"
+  ],
+  "camera": [
+    -0.88,
+    0.16,
+    1.88,
+    0.684,
+    2.96,
+    1.78,
+    "#a09794"
+  ]
+}

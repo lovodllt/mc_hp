@@ -1,0 +1,27 @@
+{
+  "schema": "mc_hp.wand/1",
+  "id": "holly_dragon_none",
+  "wood": "holly",
+  "core": "dragon",
+  "ring": "none",
+  "grip": [
+    0,
+    0,
+    0
+  ],
+  "tip": [
+    17.447946,
+    0.190364,
+    0
+  ],
+  "units_per_block": 16,
+  "axis": "+X",
+  "glow": "#ff6046",
+  "effect": "pulse",
+  "period": 2,
+  "cast": {
+    "duration": 1.5,
+    "windup": 0.75,
+    "release": 0.875
+  }
+}

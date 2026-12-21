@@ -1,0 +1,148 @@
+{
+  "schema": "mc_hp.wand/1",
+  "woods": {
+    "oak": {
+      "label": "橡木",
+      "color": "#b5824b",
+      "bend": 0,
+      "source": "basic/oak"
+    },
+    "spruce": {
+      "label": "云杉木",
+      "color": "#845335",
+      "bend": 4,
+      "source": "basic/spruce"
+    },
+    "birch": {
+      "label": "白桦木",
+      "color": "#e3cb91",
+      "bend": 2,
+      "source": "basic/birch"
+    },
+    "jungle": {
+      "label": "丛林木",
+      "color": "#b47754",
+      "bend": -4,
+      "source": "basic/jungle"
+    },
+    "acacia": {
+      "label": "金合欢木",
+      "color": "#cc6334",
+      "bend": 7,
+      "source": "basic/acacia"
+    },
+    "dark_oak": {
+      "label": "深色橡木",
+      "color": "#503020",
+      "bend": -2,
+      "source": "basic/dark_oak"
+    },
+    "mangrove": {
+      "label": "红树木",
+      "color": "#913b35",
+      "bend": 5,
+      "source": "basic/mangrove"
+    },
+    "cherry": {
+      "label": "樱花木",
+      "color": "#e6aaa5",
+      "bend": 3,
+      "source": "basic/cherry"
+    },
+    "bamboo": {
+      "label": "竹材",
+      "color": "#c6b34d",
+      "bend": 0,
+      "source": "basic/bamboo"
+    },
+    "crimson": {
+      "label": "绯红木",
+      "color": "#833953",
+      "bend": -6,
+      "source": "basic/crimson"
+    },
+    "warped": {
+      "label": "诡异木",
+      "color": "#287976",
+      "bend": 6,
+      "source": "basic/warped"
+    },
+    "pale_oak": {
+      "label": "苍白橡木",
+      "color": "#d7cdbb",
+      "bend": 1,
+      "source": "basic/pale_oak"
+    },
+    "willow": {
+      "label": "柳木",
+      "color": "#c2a171",
+      "bend": -7,
+      "source": "blocks/wood/willow/willow_planks.png"
+    },
+    "holly": {
+      "label": "冬青木",
+      "color": "#dabf9d",
+      "bend": 1.5,
+      "source": "blocks/wood/holly/holly_planks.png"
+    },
+    "hawthorn": {
+      "label": "山楂木",
+      "color": "#9f6450",
+      "bend": 5.5,
+      "source": "blocks/wood/hawthorn/hawthorn_planks.png"
+    }
+  },
+  "cores": {
+    "unicorn": {
+      "label": "独角兽毛",
+      "light": "#94e7ff",
+      "mode": "breath",
+      "period": 3,
+      "description": "冷白微光，平稳呼吸"
+    },
+    "dragon": {
+      "label": "火龙心弦",
+      "light": "#ff6046",
+      "mode": "pulse",
+      "period": 2,
+      "description": "赤红余烬，双重脉冲"
+    },
+    "phoenix": {
+      "label": "凤凰羽毛",
+      "light": "#ffbd53",
+      "mode": "wave",
+      "period": 2.5,
+      "description": "金色光流，逐节向前"
+    }
+  },
+  "rings": {
+    "none": {
+      "label": "无环",
+      "positions": []
+    },
+    "single": {
+      "label": "单环",
+      "positions": [
+        "collar"
+      ]
+    },
+    "double": {
+      "label": "双环",
+      "positions": [
+        "collar",
+        "pommel"
+      ]
+    }
+  },
+  "default": {
+    "wood": "hawthorn",
+    "core": "phoenix",
+    "ring": "double"
+  },
+  "cast": {
+    "duration": 1.5,
+    "windup": 0.75,
+    "release": 0.875
+  },
+  "units_per_block": 16
+}

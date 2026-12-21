@@ -1,0 +1,122 @@
+[
+ {
+  "id": "quill_letters",
+  "title": "羽毛笔与蜡封信",
+  "cat": "study",
+  "desc": "靛蓝墨水瓶搭配白羽笔，羊皮纸上压着一枚朱红蜡印。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 15.5,
+  "size": 93
+ },
+ {
+  "id": "spellbook_stand",
+  "title": "咒语书架",
+  "cat": "study",
+  "desc": "深红书封、黄铜包角，展开的两页之间垂下一条缎带。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 13.0,
+  "size": 107
+ },
+ {
+  "id": "brass_telescope",
+  "title": "黄铜望远镜",
+  "cat": "study",
+  "desc": "分节镜筒配深木三脚架，物镜镀着一层蓝绿色。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 15.525,
+  "size": 54
+ },
+ {
+  "id": "divination_orb",
+  "title": "占卜水晶球",
+  "cat": "study",
+  "desc": "星点藏在蓝紫色的球心，底座用三道黄铜箍固定。",
+  "attachment": "floor",
+  "light": 6,
+  "height": 14.0,
+  "size": 91
+ },
+ {
+  "id": "brass_scales",
+  "title": "黄铜天平",
+  "cat": "herbology",
+  "desc": "双盘细链，中间的红色刻针指向平衡位置。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 15.0,
+  "size": 85
+ },
+ {
+  "id": "phial_case",
+  "title": "水晶药瓶匣",
+  "cat": "herbology",
+  "desc": "胡桃木匣里放着三支不同高度的塞口瓶，瓶颈用金属环收口。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 14.5,
+  "size": 103
+ },
+ {
+  "id": "potted_mandrake",
+  "title": "曼德拉草盆栽",
+  "cat": "herbology",
+  "desc": "陶盆边探出一颗皱巴巴的小脑袋。陈设版不会生长或尖叫。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 15.875,
+  "size": 83
+ },
+ {
+  "id": "herb_rail",
+  "title": "草药晾架",
+  "cat": "herbology",
+  "desc": "木梁下用麻绳倒挂三束草药，适合放在研钵上方。",
+  "attachment": "wall",
+  "light": 0,
+  "height": 15.5,
+  "size": 84
+ },
+ {
+  "id": "winged_key",
+  "title": "飞钥匙玻璃罩",
+  "cat": "lounge",
+  "desc": "一把长着银蓝色翅膀的金钥匙，悬在黄铜边玻璃罩里。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 15.5,
+  "size": 107
+ },
+ {
+  "id": "floating_candles",
+  "title": "礼堂浮烛",
+  "cat": "lounge",
+  "desc": "三支高低错落的蜡烛，烛身和火苗各自轻轻浮动。",
+  "attachment": "ceiling",
+  "light": 13,
+  "height": 15.25,
+  "size": 27
+ },
+ {
+  "id": "tea_service",
+  "title": "占卜茶具",
+  "cat": "lounge",
+  "desc": "一把描金茶壶和两只白瓷杯，杯底留下了占卜用的茶叶。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 10.5,
+  "size": 106
+ },
+ {
+  "id": "wizard_chess",
+  "title": "巫师棋局",
+  "cat": "lounge",
+  "desc": "一盘进行中的巫师棋，深浅两色棋子分别点缀银边和金边。",
+  "attachment": "floor",
+  "light": 0,
+  "height": 7.475,
+  "size": 153
+ }
+]

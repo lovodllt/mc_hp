@@ -1,0 +1,63 @@
+{
+  "id": "dark_wizard",
+  "title": "黑巫师",
+  "category": "hostile",
+  "source": "dark_wizard.bbmodel",
+  "exchange": "dark_wizard.glb",
+  "base_color": "dark_wizard.png",
+  "emissive": "dark_wizard_emissive.png",
+  "texture": 512,
+  "bones": 16,
+  "cubes": 101,
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "bind_pose_dimensions_xyz_blocks": [
+    1.0788,
+    2.1883,
+    0.7963
+  ],
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    },
+    "walk": {
+      "seconds": 1.25,
+      "loop": true,
+      "in_place": true
+    },
+    "guard": {
+      "seconds": 2.0,
+      "loop": true,
+      "in_place": true
+    },
+    "cast": {
+      "seconds": 2.5,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "labels": [
+    "待机",
+    "迈步",
+    "戒备",
+    "蓄力施法"
+  ],
+  "camera": [
+    -0.55,
+    0.1,
+    2.77,
+    1.06,
+    2.5,
+    1.35,
+    "#988990"
+  ]
+}

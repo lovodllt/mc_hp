@@ -35,3 +35,6 @@ desktop.ini
 /outputs/**/preview*.png
 /outputs/collections/**/*.png
 /outputs/collections/**/*.webp
+
+/work/mod/cache/
+/outputs/mods/**/*.jar

@@ -1,0 +1,139 @@
+<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>矿物与飞路网 · 魔法工坊</title><style>
+*{box-sizing:border-box}body{margin:0;background:#10141d;color:#f2eada;font:15px 'Microsoft YaHei UI',sans-serif;--gold:#dfbd7c;overflow:hidden}main{height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 38%,#27313c,#151e2a 61%,#0c1019);padding:0 4.4vw}main:before{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(150deg,#b19a6412,transparent 43%,#34516914);z-index:-2}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between}header,footer{height:10%;border-bottom:1px solid #c1a47448;flex-shrink:0}footer{border-top:1px solid #c1a47448;border-bottom:none;color:#afb6bd;font-size:13px}.brand{font:600 16px serif;letter-spacing:3px;color:var(--gold);display:flex;align-items:center;gap:14px}.brand svg{width:35px;height:42px}.brand span{letter-spacing:2.5px;font:11px Georgia;display:block;color:#a9a8a7;margin-top:5px}button{font:inherit;color:#bfc4ca;background:none;border:1px solid transparent;cursor:pointer;border-radius:4px;padding:9px 17px;white-space:nowrap}button:hover{color:white;background:#ffffff0b}button.on{color:#f4da9e;background:#d6ac6719;border-color:#d6ac6770}nav{gap:6px}h1{font:500 clamp(26px,3vw,52px) 'SimSun',serif;letter-spacing:5px;margin:0}#sub{color:var(--gold);font:12px Georgia;letter-spacing:4px;margin-bottom:9px}.row{height:15%;flex-shrink:0}#field{position:relative;flex:1;min-height:0;margin:0 -2vw;touch-action:none;cursor:grab}#field:active{cursor:grabbing}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}#stars{z-index:-1;pointer-events:none}#labels{display:flex;margin:0 -2vw;height:21%;flex-shrink:0}section{text-align:center;flex:1;position:relative;cursor:pointer}section+section:before{content:"";position:absolute;left:0;top:9%;height:55%;width:1px;background:linear-gradient(transparent,#d3b77d44,transparent)}section:hover .title{color:#ffdf95}.en{color:#b4aba0;letter-spacing:2.2px;font:11px Georgia;margin:9px 0 13px}.title{font:500 clamp(19px,1.65vw,30px) 'SimSun',serif;letter-spacing:3px}b{display:inline-block;background:var(--c);height:7px;width:7px;transform:rotate(45deg);margin:0 12px 4px 0;box-shadow:0 0 10px var(--c)}.bits{display:flex;justify-content:center;gap:14px}.bits span{font-size:12px;color:#c4cad0;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}.bits img{height:clamp(28px,4vh,44px);image-rendering:pixelated;filter:drop-shadow(0 3px 2px #0005)}footer button{padding:7px 13px;border-color:#ffffff33;margin-left:10px}footer strong{color:var(--gold);font-weight:400;margin-right:18px}.hint{font-size:13px;color:#999fa9}#focus{color:#e6c484;font-size:14px}.hide{display:none}
+@media(max-width:850px){button{padding:7px 10px;font-size:13px}.brand span,.en,footer strong,.hint{display:none}.bits{gap:7px;margin-top:10px}.bits span{font-size:10px}.title{font-size:16px}.brand{font-size:14px;letter-spacing:1px;gap:4px}#sub{font-size:9px;letter-spacing:2px}.brand svg{width:26px}h1{font-size:21px;letter-spacing:1px}.row{flex-wrap:wrap}section b{display:none}}
+@media(max-width:620px){.brand svg{display:none}#labels{height:20%}footer{font-size:11px}#sub{display:none}h1{font-size:18px}main{padding:0 3vw}button{padding:6px 7px}#field,#labels{margin:0}.row{align-content:center;gap:8px}.bits span{font-size:12px}header{height:8%}}
+</style></head><body>
+<main><canvas id=stars></canvas><header><div class=brand><svg viewBox="0 0 40 46" fill="none" stroke="currentColor"><path d="M20 1 37 11V33L20 44 3 33V11Z M20 1V44 M3 11 37 33M37 11 3 33"/><path fill="#e9c888" d="m20 6 3 12 10 4-10 3-3 14-3-14-10-3 10-4Z"/></svg><div>魔法工坊<span>ARCANE WORKSHOP</span></div></div><nav id=tabs></nav></header>
+<div class=row><div><div id=sub></div><h1 id=head></h1></div><nav id=variants></nav></div>
+<div id=field></div><div id=labels></div><footer><div><strong>✧　模型预览</strong><span id=hint>拖动旋转　·　滚轮缩放　·　点击名称单独查看</span></div><div><button id=back>全部展品</button><button id=spin>自动旋转</button><button id=reset>复位</button></div></footer></main>
+<script>/*ENGINE*/</script><script>
+const [tex,models,hearths]=/*DATA*/,T=THREE,$=a=>document.getElementById(a),field=$('field'),scene=new T.Scene, cam=new T.OrthographicCamera(-1,1,1,-1,.1,2000);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));field.appendChild(renderer.domElement);renderer.outputColorSpace=T.SRGBColorSpace;cam.position.set(0,0,550);
+const stars=$('stars'),ctx=stars.getContext('2d');
+const directions=['east','west','up','down','south','north'],loader=new T.TextureLoader,images={},mats={},geos={},keys=['amber','moonsilver','dragonfire','shadow','stardust'],colors=['#ffb442','#b0dbff','#ff6138','#be85f9','#f5df95','#b77251','#86c3b3','#d3a157'],names=['琥珀矿','月银矿','龙火晶','幽影晶','星尘','乡村壁炉','学院壁炉','贵族壁炉'],eng=['AMBER','MOONSILVER','DRAGONFIRE','SHADOW','STARDUST','COUNTRY HEARTH','COLLEGIATE HEARTH','MANOR HEARTH'],icons=['raw_amber 粗琥珀 amber_powder 琥珀粉','raw_moonsilver 粗月银 moonsilver_ingot 月银锭 moonsilver_ring 月银箍环','dragonfire_crystal 龙火晶','shadow_crystal 幽影晶','stardust 星尘 meteoric_iron 陨铁碎片 star_core 星核','floo_box 飞路粉盒','floo_permit 登记证','floo_powder 飞路粉'];
+let tab=0,mode=0,chosen=-1,yaw=-.48,pitch=.35,zoom=1,auto=false,groups=[],flames=[],sparks=[],lights=[],W,H,span,narrow,first=true,drag=null;
+const light=new T.DirectionalLight(0xffedd6,1.42);light.position.set(-.6,1,.85);scene.add(light,new T.HemisphereLight(0xdfecff,0xb7a1aa,1.56));let rim=new T.DirectionalLight(0x96cfff,.72);rim.position.set(1,1,-1);scene.add(rim);
+function material(name){
+ if(mats[name])return mats[name];
+ let fire=['floo_fire','floo_green'].includes(name),tex=images[name];if(!tex)throw Error(name);
+ if(fire)tex.repeat.y=1/16;
+ let emi=/dragonfire_facet|shadow_facet|^stardust|gem|coalred|rose/.test(name)
+ return mats[name]=fire?new T.MeshBasicMaterial({map:tex,alphaTest:.3,side:T.DoubleSide}):new T.MeshLambertMaterial({map:tex,emissiveMap:emi?tex:null,emissive:emi?0x888888:0})
+}
+function box(g,x,y,z,X,Y,Z,mat){
+ let key=[X-x,Y-y,Z-z].join('_'),geo=geos[key]??(geos[key]=new T.BoxGeometry(X-x,Y-y,Z-z));
+ let ob=new T.Mesh(geo,typeof mat=='string'?material(mat):mat);ob.position.set((x+X)/2,(y+Y)/2,-(z+Z)/2);g.add(ob);return ob
+}
+function canvasMap(color){
+ let c=document.createElement('canvas');c.width=c.height=128;let b=c.getContext('2d'),r=b.createRadialGradient(64,64,1,64,64,64);
+ r.addColorStop(0,color);r.addColorStop(.46,color+'70');r.addColorStop(1,color+'00');b.fillStyle=r;b.fillRect(0,0,128,128);return new T.CanvasTexture(c)
+}
+let shadow=new T.SpriteMaterial({map:canvasMap('#000000'),transparent:true,depthWrite:false,opacity:.86}),aura=[0xff9638,0x34ff81,0x9e60ff,0x7fcbff].map(c=>new T.SpriteMaterial({map:canvasMap('#ffffff'),transparent:true,depthTest:false,opacity:.23,color:c,blending:T.AdditiveBlending,depthWrite:false}));
+let speck=[0xffc45d,0x71ffa8,0xd7a6ff,0xffec92].map(c=>new T.MeshBasicMaterial({color:c}));
+function glow(g,x,y,z,w,h,i){let ob=new T.Sprite(aura[i]);ob.scale.set(w,h,1);ob.position.set(x,y,z);g.add(ob)}
+function scatter(g,x,y,z,count,i,scale){
+ for(let a=0;a<count;a++){let s=(.14+a%3*.07)*scale,obj=box(g,0,0,0,s,s,s,speck[i]);sparks.push({obj,x,y,z,scale,i,a})}
+}
+function ore(group,i){
+ if(mode==3){
+  let g=new T.Group;group.add(g);
+  for(let x=-3;x<=3;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++){
+   let r=x*x*.7+y*y*1.3+z*z+Math.sin(x*9+y*3-z)*1.15;
+   if(r>7.1||z<0&&Math.abs(x+y*.52)<1.25&&y>=-1)continue;
+   let gem=r<1.65||z<=0&&y>-2&&Math.abs(x+y*.52)<1.45&&(x*3+z*7+y*5)%4==0;
+   let s=4.5;
+   let piece=box(g,(x-.5)*s,(y+2.5)*s,(z-.5)*s,(x+.5)*s,(y+3.5)*s,(z+.5)*s,gem?'stardust_ore':'meteorite');piece.rotation.y=(x*y-z)*Math.PI/2;piece.rotation.z=(x+y+z)*Math.PI/2
+  }
+  glow(g,0,14,6,33,33,3);scatter(g,0,14,5,16,3,1.7);return
+ }
+ let g=new T.Group;group.add(g);g.position.set(-8,0,8);
+ let k=keys[i],cluster=(i==2||i==3)&&mode==0,id=mode==2?k+'_block':i==4?(mode==1?'meteorite':'stardust_ore'):(mode==1?'deepslate_':'')+k+'_ore';
+ box(g,0,0,0,16,16,16,id);
+ if(cluster){
+  let m=models[i-2];
+  for(let e of m.elements){
+   let p=new T.Group,r=e.rotation,[x,y,z]=r.origin;p.position.set(x,y+16,-z);p.rotation[r.axis]=r.angle*Math.PI/180;g.add(p);
+   let ms=directions.map(f=>material(m.textures[e.faces[f].texture.slice(1)].split('/')[1]));
+   box(p,...e.from.map((v,i)=>v-r.origin[i]),...e.to.map((v,i)=>v-r.origin[i]),ms)
+  }
+  glow(g,8,22,0,22,22,i==2?0:2);scatter(g,8,18,-7,8,i==2?0:2,1)
+ }
+ if(i===4&&mode==0){glow(g,8,9,2,15,15,3);scatter(g,8,14,-6,12,3,1)}
+}
+function fire(group,i){
+ let g=new T.Group;group.add(g);g.position.set(-24,0,8);
+ for(let [a,b,c,x,y,z,mat] of hearths[i-5])box(g,a,b,c,x,y,z,'floo_'+mat);
+ if(mode===2)return;
+ let hot=mode==1,mat=material(hot?'floo_green':'floo_fire');
+ for(let [z,h,w] of [[10,hot?30:16,17],[5.1,hot?25:13,16]]){
+  let m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(24,3+h/2,-z);g.add(m);flames.push(m)
+ }
+ glow(g,24,hot?14:9,0,hot?35:31,hot?45:29,mode);scatter(g,24,9,-3,hot?22:10,mode,1.55);
+ let l=new T.PointLight(hot?0x44ff89:0xff8535,2.5,30,1);l.position.set(24,11,-2);g.add(l);lights.push(l)
+}
+function btn(id,items,n,change){let nav=$(id);nav.replaceChildren();items.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;if(i===n)b.className='on';b.onclick=()=>change(i);nav.append(b)})}
+function reset(){yaw=tab?-.28:-.53;pitch=tab?.15:.38;zoom=1;auto=false;$('spin').classList.remove('on')}
+function select(t,m=0,c=-1){tab=t;mode=m;chosen=m===3?4:c;reset();build()}
+function build(){
+ for(let g of groups)scene.remove(g);groups=[];flames=[];sparks=[];lights=[];
+ narrow=innerWidth<750;
+ if(narrow&&chosen<0)chosen=tab?5:0;
+ $('sub').textContent=tab?'02   /   THE FLOO NETWORK':'01   /   MAGICAL MINERALS';
+ $('head').textContent=tab?'飞路网壁炉':'魔法矿物';
+ btn('tabs',['魔法矿物','飞路网壁炉'],tab,i=>select(i));
+ btn('variants',tab?['炉火','飞路绿焰','熄灭']:['原矿与晶簇','深层与陨石岩','储存块','陨石样本'],mode,i=>{select(tab,i,i==3?4:mode==3?-1:chosen)});
+ $('back').style.display=chosen>=0&&mode!=3?'':'none';$('back').textContent=narrow?'下一件':'全部展品';
+ $('hint').textContent=narrow?'拖动旋转':'拖动旋转　·　滚轮缩放　·　点击名称单独查看';
+ $('labels').replaceChildren();
+ let list=chosen>=0?[chosen]:tab?[5,6,7]:[0,1,2,3,4];
+ for(let i of list){
+  let slot=new T.Group,group=new T.Group;slot.add(group);groups.push(slot);scene.add(slot);
+  if(i<5)ore(group,i);else fire(group,i);
+  let s=new T.Sprite(shadow);slot.add(s);s.position.set(0,-1,-14);s.scale.set(tab?92:33,tab?10:8,1);
+  let sec=document.createElement('section'),bits=icons[i].split(' '),line='';
+  for(let a=0;a<bits.length;a+=2)line+='<span><img src="'+tex[bits[a]]+'">'+bits[a+1]+'</span>';
+  sec.innerHTML='<div class=title><b style="--c:'+colors[i]+'"></b>'+(mode===3?'陨石样本':mode===1&&i===4?'陨石岩':mode===2?['琥珀块','月银块','龙火晶块','幽影晶块','星尘块'][i]:names[i])+'</div><div class=en>'+(mode===3?'METEORITE':eng[i])+'</div><div class=bits>'+line+'</div>';
+  sec.onclick=()=>mode==3?select(0):select(tab,mode,chosen<0?i:-1);$('labels').appendChild(sec)
+ }
+ resize();
+}
+function resize(){
+ W=field.clientWidth;H=field.clientHeight;
+ renderer.setSize(W,H,false);
+ let nominal=tab?62:mode?27:39,cell=tab?68:26;
+ span=Math.max(nominal,groups.length*cell*H/W);
+ if(chosen>=0&&!tab)span=mode==0&&[2,3].includes(chosen)?37:28;
+ span=mode===3?Math.max(36,43*H/W):Math.max(span,cell*H/W);
+ let a=span*.5;cam.left=-a*W/H;cam.right=-cam.left;cam.top=a;cam.bottom=-a;
+ stars.width=innerWidth;stars.height=innerHeight;
+ let seed=7,rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let n=0;n<240;n++){let x=rnd()*innerWidth,y=rnd()*innerHeight;ctx.fillStyle='rgba(246,214,154,'+rnd()*.43+')';ctx.fillRect(x,y,1.5,1.5);if(n%14==0){ctx.fillRect(x-2,y,6,1);ctx.fillRect(x,y-2,1,6)}}
+}
+let last=0
+function draw(ms){
+ let t=ms/1000;if(auto)yaw+=.48*Math.min(.05,t-last);last=t;
+ groups.forEach((slot,i)=>{
+  let g=slot.children[0];slot.position.x=(i-(groups.length-1)*.5)*span*W/H/groups.length;
+  let base=tab?22:mode===3?13:mode?8:chosen<0||[2,3].includes(chosen)?12:8;
+  slot.position.y=-base*zoom*Math.cos(pitch);
+  g.rotation.order='XYZ';g.rotation.set(pitch,yaw,0);g.scale.setScalar(zoom);
+  slot.children[1].visible=pitch>-.05;
+ })
+ for(let k of ['floo_green','floo_fire'])images[k].offset.y=1-(Math.floor(t*10)%16+1)/16;
+ for(let {obj,x,y,z,scale,i,a} of sparks){
+  let q=(a*.527+t*(.33+.06*(a%4)))%1,dx=Math.sin(a*38+q*3)*scale*4.6;
+  obj.position.set(x+dx,y+q*scale*(tab&&mode==1?15:9),z+Math.sin(a*53.143+q)*scale*4);obj.rotation.z=t+a;obj.scale.setScalar(Math.sin(Math.PI*q)*1.4)
+ }
+ lights.forEach(l=>l.intensity=2.75+.45*Math.sin(t*12)+.3*Math.cos(t*23));
+ cam.updateProjectionMatrix();renderer.render(scene,cam);requestAnimationFrame(draw)
+}
+$('spin').onclick=()=>{auto=!auto;$('spin').classList.toggle('on',auto)};
+$('back').onclick=()=>select(tab,mode,narrow?(tab?5+(chosen-4)%3:(chosen+1)%5):-1);
+$('reset').onclick=reset;field.onpointerdown=e=>{drag=[e.clientX,e.clientY];field.setPointerCapture(e.pointerId)};field.onpointerup=field.onpointercancel=()=>drag=null;
+field.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pitch=Math.min(1.48,Math.max(-1.2,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]};
+field.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(chosen<0?1.32:1.85,zoom*Math.exp(-e.deltaY*.001)))};
+window.onresize=()=>{if(narrow!=(innerWidth<750))build();else resize()};
+Promise.all(Object.entries(tex).map(([name,uri])=>new Promise((res,rej)=>loader.load(uri,t=>{
+ t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;images[name]=t;res()
+},undefined,rej)))).then(()=>{select(location.hash=='#floo'?1:0);draw(0);window.show=select})
+</script></body></html>

@@ -1,0 +1,27 @@
+{
+  "schema": "mc_hp.wand/1",
+  "id": "hawthorn_phoenix_double",
+  "wood": "hawthorn",
+  "core": "phoenix",
+  "ring": "double",
+  "grip": [
+    0,
+    0,
+    0
+  ],
+  "tip": [
+    17.422398,
+    0.697263,
+    0
+  ],
+  "units_per_block": 16,
+  "axis": "+X",
+  "glow": "#ffbd53",
+  "effect": "wave",
+  "period": 2.5,
+  "cast": {
+    "duration": 1.5,
+    "windup": 0.75,
+    "release": 0.875
+  }
+}

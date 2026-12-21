@@ -1,0 +1,52 @@
+{
+  "id": "yueyue",
+  "display": "yueyue怪",
+  "category": "creature",
+  "unit": 16,
+  "clips": {
+    "idle": 3,
+    "look": 3,
+    "wriggle": 4,
+    "bounce": 1.5
+  },
+  "motion": {
+    "mode": "wriggle",
+    "cycles": 3,
+    "start": 0.25,
+    "cycle": 0.8333333333333334,
+    "distance": 0.64,
+    "advance_fraction": 0.75,
+    "regions": [
+      "skirt",
+      "fold",
+      "rim"
+    ]
+  },
+  "source": "yueyue.bbmodel",
+  "exchange": "yueyue.glb",
+  "texture": "yueyue.png",
+  "gaze": [
+    "pupil_left",
+    "pupil_right"
+  ],
+  "emissive": "yueyue_emissive.png",
+  "trail": {
+    "kind": "ground_decal",
+    "deposit": "contraction_only",
+    "mask": "slime_footprint.png",
+    "texels_per_block": 32,
+    "origin_px": [
+      30,
+      25
+    ],
+    "size_blocks": [
+      1.5,
+      1.5625
+    ],
+    "lifetime": 1.22,
+    "color": "#ffcf2d",
+    "space": "world",
+    "grounded_only": true,
+    "min_distance": 0.001
+  }
+}

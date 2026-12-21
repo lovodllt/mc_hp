@@ -1,0 +1,27 @@
+{
+  "schema": "mc_hp.wand/1",
+  "id": "willow_unicorn_single",
+  "wood": "willow",
+  "core": "unicorn",
+  "ring": "single",
+  "grip": [
+    0,
+    0,
+    0
+  ],
+  "tip": [
+    17.405307,
+    -0.886796,
+    0
+  ],
+  "units_per_block": 16,
+  "axis": "+X",
+  "glow": "#94e7ff",
+  "effect": "breath",
+  "period": 3,
+  "cast": {
+    "duration": 1.5,
+    "windup": 0.75,
+    "release": 0.875
+  }
+}

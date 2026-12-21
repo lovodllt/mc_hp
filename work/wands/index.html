@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>魔杖工坊 · Wandcraft</title>
+<style>
+:root{color-scheme:dark;--gold:#ecc788;--fog:#a5b6b9;--edge:#a88b583e;--ink:#202c30;--serif:Georgia,"Songti SC",SimSun,serif}
+*{box-sizing:border-box}body{margin:0;font:14px "Microsoft YaHei",system-ui;background:#0c171d;color:#fff2db}button,select{font:inherit;cursor:pointer;color:inherit;background:none;border:0}button:focus-visible,select:focus-visible{outline:2px solid #eaac48;outline-offset:-3px}
+header,main{max-width:1700px;margin:auto}header{height:76px;border-bottom:1px solid var(--edge);padding:0 3.2%;display:flex;align-items:center;gap:15px;background:#0d191f}
+header svg{width:40px;fill:none;stroke:var(--gold);stroke-width:1.25}h1,h2,p{margin:0}h1{font:700 22px var(--serif);letter-spacing:4px}
+small,.latin,.number{font:12px Georgia;letter-spacing:.19em;color:#d7b17b}header small{padding-left:16px;border-left:1px solid var(--edge)}
+header button{color:#d8dfd9;padding:8px 14px;border:1px solid var(--edge);border-radius:4px}header button:hover,.tools button:hover{color:#ffda9f;border-color:#cda865}
+#load{margin-left:auto}main{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,29vw,452px);min-height:calc(100dvh - 76px)}
+.stage{position:relative;isolation:isolate;min-height:628px;overflow:hidden;background:radial-gradient(ellipse at 48% 43%,#31484d,#182e36 48%,#0a151e 89%)}
+.stage:before{content:"";position:absolute;inset:22px;border:1px solid #d6b77f35;pointer-events:none}
+#view{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}.tools,.caption,.footer{position:absolute;left:6%;right:6%;display:flex;align-items:center}.tools{top:7%;justify-content:space-between}.tools div{display:flex;gap:8px}
+.tools button,.footer button{display:flex;align-items:center;gap:7px;color:#dfdcd2;font-size:13px;padding:9px 13px;border:1px solid #f3e3c332;border-radius:4px;background:#0d1d2490}
+.tools button[aria-pressed=true]{border-color:#e5c79483;color:#f5d7a4}
+.caption{bottom:17%;flex-direction:column;pointer-events:none;gap:9px;text-shadow:0 2px 7px #0d161e}
+.caption h2{font:700 clamp(21px,2vw,31px) var(--serif);letter-spacing:3px}
+.caption p{font:14px var(--serif);color:#dec39b;letter-spacing:2px}
+.footer{bottom:6.4%;justify-content:space-between;color:#a8b8b8;font-size:12px}
+#cast{background:#e8ca91;border-color:#ffdfab;padding:11px 24px;color:#243035;font-weight:700;font-size:15px;letter-spacing:2px}
+#cast:hover{background:#ffe2a9}#cast:disabled{opacity:.65}
+aside{background:linear-gradient(110deg,#eee3cb,#f7eedb 55%,#eee3cb);color:var(--ink);padding:27px clamp(20px,2vw,36px);box-shadow:-8px 0 28px #0003;display:flex;flex-direction:column;gap:17px}
+.sectionTitle{display:flex;align-items:center;gap:10px;margin-bottom:13px}h2{font:700 19px var(--serif);letter-spacing:2px}.sectionTitle small,.number{color:#935f32}.number{font-size:16px;letter-spacing:.03em;font-style:italic}.sectionTitle span:last-child{margin-left:auto;font-size:12px;color:#826949}
+section+section{border-top:1px solid #99764750;padding-top:17px}
+#woods,#rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+aside button,aside select{border:1px solid #b6a48480;background:#fffaf133;border-radius:4px;display:flex;justify-content:center;align-items:center;gap:7px;height:37px;padding:2px;font-size:13px}
+aside button:hover{border-color:#936637}
+aside button[aria-pressed=true]{color:#ffe8ba;background:#243d40;border-color:#1c363b;box-shadow:0 1px 3px #13272524}
+.swatch{width:15px;height:17px;border:1px solid #301d103d;box-shadow:inset 0 3px #ffffff36,inset 0 -3px #2d110e33;background:repeating-linear-gradient(15deg,transparent 1px 4px,#45280c30 5px 6px),var(--wood)}
+#cores{display:grid;gap:6px}#cores button{justify-content:start;padding:6px 12px;height:49px;gap:12px;text-align:left}#cores b{font-size:14px;font-weight:600;letter-spacing:1px}
+#cores em{display:block;font:12px "Microsoft YaHei";color:#716452;margin-top:1px}
+#cores button[aria-pressed=true] em{color:#c7d5cb}
+.gem{width:28px;height:28px;display:grid;place-items:center;background:#263438;border:1px solid #aa9068;border-radius:50%;color:var(--light);font-size:18px;text-shadow:0 0 9px currentColor;flex-shrink:0}
+#cores button[aria-pressed=true]:after{content:"✓";color:#e5bd7e;margin-left:auto}
+#saveBox{margin-top:auto;padding-top:17px;border-top:1px solid #99764750}
+.download{display:flex;gap:8px}select{color-scheme:light;flex:1;min-width:0;padding-left:9px!important;height:43px!important}
+#save{flex:1;height:43px;color:#fff1cf;background:#243d40;font-weight:600;font-size:15px}#save:hover{background:#345657}
+#status{min-height:17px;text-align:center;font-size:12px;color:#796044;margin-top:9px}
+@media(max-height:820px) and (min-width:901px){header{height:60px}main{min-height:calc(100dvh - 60px)}aside{padding-block:18px;gap:13px}section+section,#saveBox{padding-top:12px}.sectionTitle{margin-bottom:9px}aside button{height:33px}#cores button{height:45px}.stage{min-height:580px}}
+@media(max-width:900px){main{display:flex;flex-direction:column}.stage{min-height:0;height:60vh;max-height:540px}aside{padding:24px 6%}header{height:64px;gap:6px}header small{display:none}header button{font-size:12px;padding:7px}header svg{width:32px}h1{font-size:18px}.stage:before{inset:9px}.tools{top:6%}.tools div{gap:4px}.tools button,#cast{padding:7px 9px}.tools .latin{font-size:10px}.caption{bottom:19%}.caption p{font-size:12px}.footer{bottom:6%;font-size:11px}}
+@media(max-width:480px){header svg{display:none}header button{padding:6px 4px;font-size:11px}h1{letter-spacing:1px}.tools .latin{display:none}.tools{justify-content:center}.stage{height:46vh;min-height:340px}aside button{font-size:12px}.caption h2{font-size:20px}.footer span{max-width:54%}#cast{font-size:13px}aside{padding:20px 4%}}
+</style></head><body>
+<header><svg viewBox="0 0 42 42"><path d="M21 2L34 21 21 40 8 21Z M2 21H40M21 2V40M9 33L30 12 M11 35L32 14 M31 4L33 10 39 12 33 14 31 20 29 14 23 12 29 10Z"/></svg><h1>魔杖工坊</h1><small>WANDCRAFT</small><input type="file" hidden id="file" accept=".json,application/json"><button id="load">读取配置</button><button id="shuffle">随机搭配</button><button id="restore">初始配置</button></header>
+<main>
+<div class="stage">
+<canvas id="view" aria-label="可旋转的魔杖三维模型"></canvas>
+<div class="tools"><span class="latin" id="edition"></span><div><button id="glow" aria-pressed="true">✧ 杖芯光效</button><button id="rotate" aria-pressed="false">自动旋转</button><button id="reset">复位</button></div></div>
+<div class="caption"><h2 id="name"></h2><p id="detail"></p></div>
+<div class="footer"><span>拖动旋转　·　滚轮缩放</span><button id="cast">✦　试挥魔杖</button></div>
+</div>
+<aside>
+<section><div class="sectionTitle"><i class="number">01</i><h2>杖木</h2><span id="profile"></span></div><div id="woods"></div></section>
+<section><div class="sectionTitle"><i class="number">02</i><h2>杖芯</h2><span>待机光效</span></div><div id="cores"></div></section>
+<section><div class="sectionTitle"><i class="number">03</i><h2>黄铜环</h2><span>握柄装饰</span></div><div id="rings"></div></section>
+<div id="saveBox"><div class="download"><select aria-label="导出格式" id="format"><option value="bbmodel">Blockbench 模型</option><option value="glb">GLB 动画模型</option><option value="json">组合配置 JSON</option><option value="png">基础色贴图</option><option value="emissive">自发光贴图</option></select><button id="save">导出当前组合</button></div><div id="status" aria-live="polite"></div></div>
+</aside>
+</main>
+<script type="importmap">IMPORTMAP</script>
+<script type=module>
+import * as T from 'three'
+import {GLTFExporter} from 'exporter'
+const catalog=CATALOG_DATA
+/*ASSEMBLY*/
+/*APPLICATION*/
+</script></body></html>

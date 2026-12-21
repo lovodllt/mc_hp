@@ -1,0 +1,63 @@
+{
+  "id": "puffskein",
+  "title": "蒲绒绒",
+  "category": "creatures",
+  "source": "puffskein.bbmodel",
+  "exchange": "puffskein.glb",
+  "base_color": "puffskein.png",
+  "emissive": "puffskein_emissive.png",
+  "texture": 256,
+  "bones": 14,
+  "cubes": 113,
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "bind_pose_dimensions_xyz_blocks": [
+    0.7842,
+    0.7621,
+    0.7605
+  ],
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 2.5,
+      "loop": true,
+      "in_place": true
+    },
+    "leap": {
+      "seconds": 1.0,
+      "loop": true,
+      "in_place": true
+    },
+    "hum": {
+      "seconds": 2.0,
+      "loop": true,
+      "in_place": true
+    },
+    "lick": {
+      "seconds": 2.5,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "labels": [
+    "待机",
+    "弹跳",
+    "轻颤",
+    "伸舌觅食"
+  ],
+  "camera": [
+    -0.38,
+    0.175,
+    1.01,
+    0.368,
+    1,
+    0.85,
+    "#908277"
+  ]
+}

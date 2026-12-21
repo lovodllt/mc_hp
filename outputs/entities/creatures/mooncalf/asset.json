@@ -1,0 +1,63 @@
+{
+  "id": "mooncalf",
+  "title": "月痴兽",
+  "category": "creatures",
+  "source": "mooncalf.bbmodel",
+  "exchange": "mooncalf.glb",
+  "base_color": "mooncalf.png",
+  "emissive": "mooncalf_emissive.png",
+  "texture": 256,
+  "bones": 16,
+  "cubes": 83,
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "bind_pose_dimensions_xyz_blocks": [
+    0.9913,
+    1.5384,
+    1.1502
+  ],
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true,
+      "in_place": true
+    },
+    "walk": {
+      "seconds": 1.25,
+      "loop": true,
+      "in_place": true
+    },
+    "peek": {
+      "seconds": 2.5,
+      "loop": true,
+      "in_place": true
+    },
+    "dance": {
+      "seconds": 4.0,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "labels": [
+    "待机",
+    "碎步",
+    "探头",
+    "满月舞"
+  ],
+  "camera": [
+    -0.49,
+    0.155,
+    2.04,
+    0.785,
+    1.89,
+    1.36,
+    "#829ab4"
+  ]
+}

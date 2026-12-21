@@ -1,0 +1,63 @@
+{
+  "id": "pygmy_puff_purple",
+  "title": "侏儒蒲 · 紫色",
+  "category": "creatures",
+  "source": "pygmy_puff_purple.bbmodel",
+  "exchange": "pygmy_puff_purple.glb",
+  "base_color": "pygmy_puff_purple.png",
+  "emissive": "pygmy_puff_purple_emissive.png",
+  "texture": 256,
+  "bones": 14,
+  "cubes": 151,
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "units": {
+    "blockbench_per_block": 16,
+    "glb_per_block": 1
+  },
+  "bind_pose_dimensions_xyz_blocks": [
+    0.4492,
+    0.4345,
+    0.419
+  ],
+  "animation_fps": 24,
+  "animations": {
+    "idle": {
+      "seconds": 2.0,
+      "loop": true,
+      "in_place": true
+    },
+    "leap": {
+      "seconds": 0.875,
+      "loop": true,
+      "in_place": true
+    },
+    "hum": {
+      "seconds": 1.75,
+      "loop": true,
+      "in_place": true
+    },
+    "lick": {
+      "seconds": 2.0,
+      "loop": true,
+      "in_place": true
+    }
+  },
+  "labels": [
+    "待机",
+    "弹跳",
+    "轻颤",
+    "伸舌觅食"
+  ],
+  "camera": [
+    -0.38,
+    0.175,
+    0.576,
+    0.203,
+    0.62,
+    0.47,
+    "#74699b"
+  ]
+}

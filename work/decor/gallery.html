@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巫师陈设 · 魔法工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f151e;color:#f4e8cc;font:14px 'Microsoft YaHei UI',sans-serif;--gold:#efc579;--fine:#b19c723d;overflow:hidden}
+main{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 49% 25%,#273242,#141d29 66%,#0e131c);position:relative;padding:0 4vw}
+header,footer,nav,.stamp{display:flex;align-items:center}header,footer{justify-content:space-between;z-index:2}header{height:11%;border-bottom:1px solid var(--fine)}
+.stamp{gap:16px;letter-spacing:3px;font:600 25px 'SimSun',serif;color:#fae3b7}.stamp small{font:10px Georgia;letter-spacing:3px;color:#d7ad70;display:block;margin-top:5px}
+.stamp svg{width:36px;stroke:#dcb26b}button{font:inherit;color:#b6bdc7;background:transparent;cursor:pointer;padding:9px 17px;border:1px solid transparent;border-radius:4px;transition:color .15s,background .15s}button:hover{background:#ffffff0c;color:#fff}button.on{border-color:#dcb87566;color:#ffda95;background:#eaaa4610}
+#stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}#labels,canvas,#sky{display:block;position:absolute;inset:0;width:100%;height:100%}
+#labels{display:grid;pointer-events:none}#labels div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;padding-bottom:1.8vh}
+#labels div:before{position:absolute;content:"";inset:0 6% auto;height:1px;background:linear-gradient(90deg,transparent,#c1ab7938,transparent)}
+#labels div.first:before{display:none}
+#labels button{pointer-events:auto;color:#e7dfd0;letter-spacing:1.8px;padding:2px 9px;font-size:clamp(14px,1.86vh,21px)}#labels button:hover{color:#ffdb91}
+i{font:italic 13px Georgia;color:#c2a16a;padding-right:9px;letter-spacing:1px}#labels small{position:relative;letter-spacing:1px;color:#c4cbd1;margin-top:7px;font-size:14px;text-align:center}
+footer{height:8%;border-top:1px solid var(--fine);font-size:13px;color:#a4aebb}footer button{padding:6px 10px;margin-left:7px;border-color:#bac9d832}
+footer b{font:14px Georgia;letter-spacing:2px;color:#ceaf75;margin-right:22px}.off{display:none}
+#sky{pointer-events:none}.arr{position:absolute;top:43%;font:28px Georgia;border:1px solid var(--fine);border-radius:50%;color:#e9c484;height:50px;width:50px;padding:0}#prev{left:1%}#next{right:1%}
+@media(max-width:850px){main{padding:0 2vw}button{padding:7px 10px}footer b{display:none}.stamp{font-size:21px}.stamp small{font-size:9px}.stamp svg{display:none}}
+@media(max-width:640px){.stamp{font-size:17px;letter-spacing:1px}.stamp small{font-size:8px;letter-spacing:1.3px}.stamp svg{display:none}button{font-size:12px;padding:7px 6px}header{height:9%}#labels button{font-size:14px;letter-spacing:0}#labels div{padding-bottom:2vh}#labels small{max-width:80%;font-size:12px}footer{font-size:12px}footer button{margin-left:2px;padding:6px}.arr{height:34px;width:34px}i{font-size:11px;padding-right:4px}}
+</style>
+<main><canvas id=sky></canvas><header>
+<div class=stamp><svg viewBox="0 0 40 46" fill="none"><path d="M20 1 37 11V33L20 44 3 33V11Z M20 1V44 M3 11 37 33M37 11 3 33"/><path fill="#e9c888" d="m20 6 3 12 10 4-10 3-3 14-3-14-10-4Z"/></svg><div>巫师陈设<small>ARCANE INTERIORS</small></div></div>
+<nav id=tabs></nav></header>
+<div id=stage><div id=labels></div><button class="arr off" id=prev aria-label="上一件">‹</button><button class="arr off" id=next aria-label="下一件">›</button></div>
+<footer><div><b>MC  ·  01  —  12</b><span id=hint>拖动旋转　·　滚轮缩放　·　点击展品放大</span></div><nav><button id=back class=off>返回</button><button id=motion class=on>动态</button><button id=spin>自动旋转</button><button id=reset>复位</button></nav></footer></main>
+<script>/*ENGINE*/</script><script>
+const [data,img,palette]=/*DATA*/,T=THREE,$=id=>document.getElementById(id),stage=$('stage'),labels=$('labels');
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.outputColorSpace=T.SRGBColorSpace;stage.prepend(renderer.domElement)
+const world=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,.01,5000);cam.position.z=2000;
+const soft=new T.HemisphereLight(0xfff6e8,0xcdb7c7,1.54),sun=new T.DirectionalLight(0xffedc8,1.52),rim=new T.DirectionalLight(0xc1e0ff,.87);
+sun.position.set(-.55,.9,.74);rim.position.set(1,.45,-.85);world.add(soft,sun,rim);
+function blob(color){let c=document.createElement('canvas');c.width=c.height=128;let x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,color);g.addColorStop(.4,color+'85');g.addColorStop(1,color+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)}
+let dark=new T.SpriteMaterial({map:blob('#02050c'),transparent:true,depthWrite:false,opacity:.84}),glints=[0xff9b29,0x82acff,0x58dfff].map(color=>new T.SpriteMaterial({map:blob('#ffffff'),color,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,opacity:.48}));
+let atlas,all=[],slots=[],tab=0,focus=-1,drag=null,spin=false,motion=true,yaw=0,pitch=0,zoom=1,width,height,cols,rows,t=0,prev=0,mobile=false;
+const geo=new T.BoxGeometry(1,1,1)
+function bake(parts,mat){
+ let v=[],norm=[],uv=[],ids=[];
+ for(const [m,x,y,z,w,h,d] of parts){
+  let j=palette.indexOf(m),u=j%8*16+1,v0=Math.floor(j/8)*16+1,base=v.length/3;
+  for(let n=0;n<24;n++){
+   let face=Math.floor(n/4),a=face<2?d:w,b=face===2||face===3?d:h;
+   let p=geo.attributes.position,q=geo.attributes.normal,s=geo.attributes.uv;
+   v.push(x+(p.getX(n)+.5)*w-16,y+(p.getY(n)+.5)*h,16-z+(p.getZ(n)-.5)*d);norm.push(q.getX(n),q.getY(n),q.getZ(n))
+   uv.push((u+Math.min(14,Math.max(1,Math.round(a)))*s.getX(n))/128,1-(v0+Math.min(14,Math.max(1,Math.round(b)))*(1-s.getY(n)))/128)
+  }
+  for(let idx of geo.index.array)ids.push(idx+base)
+ }
+ let g=new T.BufferGeometry
+ for(let [k,arr,n] of [['position',v,3],['normal',norm,3],['uv',uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(arr,n))
+ g.setIndex(ids);return new T.Mesh(g,mat)
+}
+function make(){
+ let mats=[new T.MeshLambertMaterial({map:atlas}),new T.MeshLambertMaterial({map:atlas,transparent:true,depthWrite:false}),new T.MeshBasicMaterial({map:atlas})]
+ for(let [id,o] of data.entries()){
+  let parent=new T.Group,group=new T.Group,box=new T.Group,g={},shadow=new T.Sprite(dark);
+  parent.add(group,shadow);group.add(box);world.add(parent)
+  let bb=new T.Box3
+  for(let name of new Set(o.parts.map(a=>a[7]))){
+   let pivot=new T.Group;box.add(pivot);g[name]=pivot
+   let px=name=='wing_l'?-3:name=='wing_r'?3:0,py=px?18:0;
+   pivot.position.set(px,py,0)
+   if(name==='open_book'){px=0;py=9;pivot.position.set(0,9,8);pivot.rotation.x=-Math.PI/8}
+   let bundle=[[],[],[]]
+   for(let p of o.parts.filter(a=>a[7]==name))bundle[['glass','mist','ice'].includes(p[0])?1:['flame','sun','bright','pale','mint'].includes(p[0])?2:0].push(p)
+   for(let [idx,lst] of bundle.entries())if(lst.length){
+    let m=bake(lst,mats[idx]);m.position.set(-px,-py,name==="open_book"?-8:0);pivot.add(m)
+   }
+  }
+  bb.setFromObject(box);let c=bb.getCenter(new T.Vector3),size=bb.getSize(new T.Vector3);
+  box.position.copy(c).negate()
+  function shine(target,i,x,y,z,w){let h=new T.Sprite(glints[i]);h.scale.set(w,w,1);h.position.set(x,y,z);target.add(h)}
+  if(id==9)for(let [n,x,y,z] of [[0,-10,20,4],[1,-1,28,-3],[2,8,14,3]])shine(g['fire'+n],0,x,y,z,16)
+  if(id==3)shine(g.nebula,1,0,17,6,26)
+  if(id==8)shine(g.key,2,0,17,2,14)
+  all.push({id,parent,group,box,shadow,g,size})
+ }
+}
+function animate({g,id},t){
+ if(id==8){
+  let dy=.96*Math.sin(2.6*t)
+  g.key.position.y=dy
+  for(let s of [-1,1]){
+   let w=g[s<0?'wing_l':'wing_r'];w.position.y=18+dy;w.rotation.z=s*.28*Math.sin(t*9);w.rotation.y=s*.32*Math.sin(t*9+.8)
+  }
+ }
+ if(id==9)for(let i=0;i<3;i++){
+  let y=Math.sin(1.6*t+i*2.1)*1.05
+  g['wax'+i].position.y=y;g['fire'+i].position.y=y+Math.sin(t*13+i)*.2;g['fire'+i].position.x=.21*Math.sin(11*t+2*i)
+ }
+ if(id==3)g.nebula.position.y=.65*Math.sin(2.1*t)
+}
+const tabs=['全部','书房','草药间','休息室'];tabs.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);$('tabs').appendChild(b)})
+function layout(){
+ width=stage.clientWidth;height=stage.clientHeight;
+ let narrow=innerWidth<=640;
+ if(narrow&&!mobile&&tab==0&&focus<0)tab=1;mobile=narrow
+ renderer.setSize(width,height,false);Object.assign(cam,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});cam.updateProjectionMatrix()
+ let sky=$('sky'),brush=sky.getContext('2d'),seed=77,r=()=>((seed=seed*16807%2147483647)/2147483647)
+ sky.width=innerWidth;sky.height=innerHeight
+ for(let n=0;n<250;n++){let x=r()*innerWidth,y=r()*innerHeight;brush.fillStyle='rgba(243,209,143,'+r()*.38+')';brush.fillRect(x,y,1.3,1.3);if(n%21===0){brush.fillRect(x-2,y,6,1);brush.fillRect(x,y-2,1,6)}}
+ slots=all.filter(q=>focus>=0?q.id===focus:!tab||Math.floor(q.id/4)===tab-1)
+ cols=focus>=0?1:tab===0?(mobile?3:4):(width/height>2.15?4:2);rows=slots.length/cols
+ labels.style.gridTemplateColumns='repeat('+cols+',1fr)';labels.style.gridTemplateRows='repeat('+rows+',1fr)';labels.replaceChildren()
+ for(let o of all)o.parent.visible=false
+ slots.forEach((o,i)=>{
+  o.parent.visible=true;
+  let row=Math.floor(i/cols),col=i%cols,slotW=width/cols,slotH=height/rows;
+  let cell=document.createElement('div');if(!row)cell.className='first'
+  let btn=document.createElement('button');btn.innerHTML='<i>'+String(o.id+1).padStart(2,'0')+'</i>'+data[o.id].title;
+  btn.onclick=()=>show(tab,focus<0?o.id:-1);cell.append(btn)
+  if(focus>=0){let sub=document.createElement('small');sub.textContent=data[o.id].desc;cell.append(sub)}
+  labels.append(cell)
+  o.parent.position.set(slotW*(col+.5)-width/2,height/2-slotH*(row+.5)+(focus>=0?31:mobile?12:19),0)
+  let {x,y,z}=o.size,maxw=slotW*(focus>=0?.72:.88),maxh=slotH*(focus>=0?.74:mobile?.60:.72);
+  o.r= Math.min(maxw/(x+.44*z),maxh/(y+.28*z),maxh/25)
+  if(o.id==11)o.r*=.86;if(o.id==9)o.r*=.89;
+ })
+ for(let [i,b] of Array.from($('tabs').children).entries())b.classList.toggle('on',i===tab)
+ for(let id of ['back','prev','next'])$(id).classList.toggle('off',focus<0)
+ $('hint').textContent=mobile?'拖动旋转':focus<0?'拖动旋转　·　滚轮缩放　·　点击展品放大':'左右键切换　·　Esc 返回图鉴'
+}
+function reset(){yaw=0;pitch=0;zoom=1;spin=false;$('spin').classList.remove('on')}
+function show(a=0,b=-1){tab=a;focus=b;reset();layout()}
+function step(a){let len=tab?4:12,start=tab?(tab-1)*4:0;show(tab,start+(focus-start+a+len)%len)}
+function draw(ms){
+ let dt=Math.min(.1,(ms-prev)*.001);prev=ms;if(motion)t+=dt;if(spin)yaw+=dt*.53
+ for(let o of slots){
+  let {group,id,size,shadow}=o;
+  let a=yaw+(id===2?-.67:id===7?-.24:-.43),b=Math.max(-1.2,Math.min(1.5,pitch+(id===11?.56:id===10?.40:id===1?.32:id===7?.1:.22)))
+  group.rotation.set(b,a,0,'XYZ')
+  let k=o.r*zoom;
+  if(focus<0)k=Math.min(k,width/cols*.93/(size.x*Math.abs(Math.cos(a))+size.z*Math.abs(Math.sin(a))),(height/rows*.81)/(size.y*Math.abs(Math.cos(b))+(size.x*Math.abs(Math.sin(a))+size.z*Math.abs(Math.cos(a)))*Math.abs(Math.sin(b))))
+  group.scale.setScalar(k)
+  shadow.scale.set(k*size.x*1.6,k*size.z*.46,1);shadow.position.set(0,-size.y*.49*k*Math.cos(b),-400);shadow.visible=b>-.05&&id!==9&&id!==7
+  animate(o,motion?t:0)
+ }
+ renderer.render(world,cam);requestAnimationFrame(draw)
+}
+$('spin').onclick=()=>{spin=!spin;$('spin').classList.toggle('on',spin)}
+$('motion').onclick=()=>{motion=!motion;$('motion').classList.toggle('on',motion)}
+$('back').onclick=()=>show(tab);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('reset').onclick=reset
+stage.onpointerdown=e=>{if(e.target!==renderer.domElement)return;drag=[e.clientX,e.clientY,e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)}
+stage.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pitch=Math.min(1.25,Math.max(-1.5,pitch+(e.clientY-drag[1])*.012));drag[0]=e.clientX;drag[1]=e.clientY}
+stage.onpointerup=e=>{if(!drag)return;let r=stage.getBoundingClientRect();if(Math.hypot(drag[2]-e.clientX,drag[3]-e.clientY)<5&&focus<0){let i=Math.floor((e.clientX-r.x)*cols/width)+Math.floor((e.clientY-r.y)*rows/height)*cols;if(slots[i])show(tab,slots[i].id)}drag=null}
+stage.onpointercancel=()=>drag=null
+stage.onwheel=e=>{e.preventDefault();zoom=Math.min(focus<0?1.3:1.9,Math.max(.6,zoom*Math.exp(-e.deltaY*.001)))}
+window.onkeydown=e=>{if(focus<0)return;if(e.key==='Escape')show(tab);if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+new T.TextureLoader().load('data:image/png;base64,'+img,m=>{atlas=m;atlas.colorSpace=T.SRGBColorSpace;atlas.minFilter=atlas.magFilter=T.NearestFilter;atlas.generateMipmaps=false;make();show();draw(0);window.onresize=layout;window.display=show})
+</script></html>
